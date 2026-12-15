@@ -42,6 +42,7 @@ class MainActivity : Activity() {
     private var playing: Channel? = null
     private var playingList: List<Channel> = emptyList()
     private var retries = 0
+    private var counts: Map<String, Int> = emptyMap()
 
     private val prefs by lazy { getSharedPreferences("cfg", Context.MODE_PRIVATE) }
     private val favs: MutableSet<String> by lazy { prefs.getStringSet("favs", emptySet())!!.toMutableSet() }
@@ -69,6 +70,7 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.hint).text = "ضغطة طويلة على قناة = مفضلة\nالإصدار ${BuildConfig.VERSION_NAME}"
         start()
         Updater.check(this)
+        App.lastCrash(this)?.let { showStatus("حدث خطأ في المرة السابقة:\n$it", 15000) }
     }
 
     private fun buildPlayer() {
@@ -94,7 +96,7 @@ class MainActivity : Activity() {
         })
     }
 
-    private fun start() { if (Playlist.sourceUrl(this) == null) openSetup() else loadPlaylist() }
+    private fun start() { if (!Playlist.isConfigured(this)) openSetup() else loadPlaylist() }
 
     private fun openSetup() = startActivityForResult(Intent(this, SetupActivity::class.java), SETUP)
 
@@ -107,16 +109,27 @@ class MainActivity : Activity() {
         }
     }
 
+    private var loadingNow = false
+
     private fun loadPlaylist() {
-        val loading = findViewById<View>(R.id.loading)
+        if (loadingNow) return
+        loadingNow = true
+        val loading = findViewById<TextView>(R.id.loading)
+        loading.text = "جارٍ تحميل القنوات…"
         loading.visibility = View.VISIBLE
+        hideStatus()
         thread {
-            val result = runCatching { Playlist.load(this) }
+            val result = runCatching {
+                Playlist.load(this) { msg -> ui.post { loading.text = msg } }
+            }
             ui.post {
+                loadingNow = false
                 loading.visibility = View.GONE
+                if (isFinishing || isDestroyed) return@post
                 result.onSuccess { chs ->
                     all = chs
-                    groups = listOf(ALL, FAV) + chs.map { it.group }.distinct()
+                    counts = LinkedHashMap<String, Int>().also { m -> chs.forEach { m[it.group] = (m[it.group] ?: 0) + 1 } }
+                    groups = listOf(ALL, FAV) + counts.keys
                     if (chs.isEmpty()) { showStatus("القائمة فارغة — اضغط زر القائمة للإعدادات", 0); return@post }
                     selectGroup(prefs.getString("group", ALL)!!.takeIf { it in groups } ?: ALL)
                     val last = chs.firstOrNull { it.url == prefs.getString("last", null) }
@@ -132,6 +145,8 @@ class MainActivity : Activity() {
     private fun loadError(e: Throwable): String {
         val m = e.message.orEmpty()
         val why = when {
+            e is AccountException -> m
+            e is OutOfMemoryError -> "القائمة أكبر من ذاكرة الجهاز"
             e is java.net.UnknownHostException || "resolve host" in m ->
                 "تعذّر العثور على السيرفر — تأكد من كتابة العنوان أو اطلب عنواناً بديلاً من المزوّد"
             e is java.net.SocketTimeoutException -> "انتهت مهلة الاتصال بالسيرفر"
@@ -258,7 +273,7 @@ class MainActivity : Activity() {
         override fun onBindViewHolder(h: Row, i: Int) {
             val g = groups[i]
             h.name.text = g
-            h.extra.text = when (g) { ALL -> all.size; FAV -> all.count { it.url in favs }; else -> all.count { it.group == g } }.toString()
+            h.extra.text = when (g) { ALL -> all.size; FAV -> favs.size; else -> counts[g] ?: 0 }.toString()
             h.itemView.isSelected = g == group
             h.itemView.setOnClickListener { selectGroup(g); focusRow(chansRv, 0) }
         }
