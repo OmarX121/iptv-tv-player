@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg">
+    <LinearLayout android:layout_width="720dp" android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+        android:orientation="vertical" android:padding="40dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="إعداد قائمة القنوات" android:textSize="30sp" android:textStyle="bold" android:textColor="@color/ink" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp"
+            android:text="رابط قائمة M3U" android:textSize="17sp" android:textColor="@color/dim" />
+        <EditText android:id="@+id/m3u" style="@style/Field" android:inputType="textUri" android:hint="http://example.com/playlist.m3u" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp"
+            android:text="أو بيانات Xtream Codes" android:textSize="17sp" android:textColor="@color/dim" />
+        <EditText android:id="@+id/server" style="@style/Field" android:inputType="textUri" android:hint="http://server:port" />
+        <EditText android:id="@+id/server2" style="@style/Field" android:inputType="textUri" android:hint="سيرفر احتياطي (اختياري) http://server2:port" />
+        <EditText android:id="@+id/user" style="@style/Field" android:inputType="text" android:hint="اسم المستخدم" />
+        <EditText android:id="@+id/pass" style="@style/Field" android:inputType="text" android:hint="كلمة المرور" />
+        <CheckBox android:id="@+id/doh" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:textSize="18sp" android:textColor="@color/ink"
+            android:buttonTint="@color/accent" android:padding="8dp"
+            android:text="DNS آمن (يتجاوز حجب مزوّد الإنترنت)" />
+        <TextView android:id="@+id/err" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:textSize="16sp" android:textColor="#FF6B6B" />
+        <Button android:id="@+id/save" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:text="حفظ وتحميل" android:textSize="18sp"
+            android:paddingStart="40dp" android:paddingEnd="40dp" android:backgroundTint="@color/accent" android:textColor="#FFFFFF" />
+    </LinearLayout>
+</ScrollView>
