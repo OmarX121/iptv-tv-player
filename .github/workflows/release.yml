@@ -1,7 +1,8 @@
 name: Release
+# Manual only: needs the repository secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+# (Settings > Secrets and variables > Actions). Run it from the Actions tab on a v* tag.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
