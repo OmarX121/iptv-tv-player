@@ -15,11 +15,11 @@ import java.io.File
 import kotlin.concurrent.thread
 
 /**
- * Checks GitHub Releases for a newer build and installs it.
- * Each release carries update.json ({"versionCode":N,"versionName":"x","notes":"..."}) and IPTV-TV.apk.
+ * Checks the repo's "updates" branch for a newer build and installs it.
+ * That branch holds update.json ({"versionCode":N,"versionName":"x","notes":"..."}) and IPTV-TV.apk.
  */
 object Updater {
-    private const val BASE = "https://github.com/OmarX121/iptv-tv-player/releases/latest/download/"
+    private const val BASE = "https://raw.githubusercontent.com/OmarX121/iptv-tv-player/updates/"
 
     fun check(a: Activity, manual: Boolean = false) {
         if (manual) Toast.makeText(a, "جارٍ البحث عن تحديث…", Toast.LENGTH_SHORT).show()
