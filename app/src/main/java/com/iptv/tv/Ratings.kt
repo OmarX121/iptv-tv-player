@@ -99,7 +99,8 @@ object Ratings {
     }
 
     // ---- matching provider names ----
-    private val brackets = Regex("""\[[^\]]*]|\{[^}]*}""")
+    // every bracket escaped: Android's regex engine (ICU) refuses a bare "}" or "]"
+    private val brackets = Regex("""\[[^\]]*\]|\{[^\}]*\}""")
     private val yearRe = Regex("""(?:^|[\s(.\-_])((?:19|20)\d\d)(?:[)\s.\-_]|$)""")
     // provider codes are upper case ("AR - ", "|EN| ", "4K-"); "Dune: Part Two" keeps its "Dune:"
     private val prefix = Regex("""^\s*(?:\|?\s*[A-Z0-9+]{2,4}\s*\|\s*|[A-Z0-9+]{2,4}\s*[-:]\s+|[A-Z0-9+]{2,4}-(?=\S))""")
