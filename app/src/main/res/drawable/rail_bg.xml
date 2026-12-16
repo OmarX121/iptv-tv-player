@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a category in the live rail -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:enterFadeDuration="120" android:exitFadeDuration="160">
+    <item android:state_focused="true"><shape><gradient android:angle="0" android:startColor="?attr/orAccentLight" android:centerColor="?attr/orAccent" android:endColor="?attr/orAccentDeep"/><corners android:radius="22dp"/></shape></item>
+    <item android:state_selected="true"><shape><solid android:color="?attr/orA22"/><corners android:radius="22dp"/></shape></item>
+    <item><shape><solid android:color="#00000000"/><corners android:radius="22dp"/></shape></item>
+</selector>

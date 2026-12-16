@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginBottom="4dp"
+    android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/rail_bg"
+    android:focusable="true" android:clickable="true" android:paddingStart="18dp" android:paddingEnd="16dp">
+    <TextView android:id="@+id/name" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:textSize="17sp" android:textColor="@color/rail_text" android:singleLine="true" android:ellipsize="end"
+        android:duplicateParentState="true" />
+    <TextView android:id="@+id/extra" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="8dp" android:textSize="13sp" android:textColor="@color/rail_count" android:duplicateParentState="true" />
+</LinearLayout>

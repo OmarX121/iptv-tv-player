@@ -453,4 +453,27 @@ class AppTest {
         assertTrue(!p.isFinishing)
         ctl.pause().stop().destroy()
     }
+
+    @Test fun liveGuideJumpsByNumber() {
+        assertEquals("M1", initialsOf("MBC 1 HD"))
+        assertEquals("ال", initialsOf("الجزيرة"))
+        assertEquals("BS", initialsOf("|AR| beIN Sports"))   // provider codes and quality tags are dropped
+        val live = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        idle()
+        val chans = live.findViewById<RecyclerView>(R.id.channels)
+        assertEquals(2, chans.adapter!!.itemCount)
+        chans.measure(0, 0); chans.layout(0, 0, 800, 600)
+        val row = chans.findViewHolderForAdapterPosition(0)!!.itemView
+        assertEquals("قناة 1", row.findViewById<android.widget.TextView>(R.id.name).text.toString())
+        // the guide gives each row its programme on now
+        repeat(4) { idle() }
+        chans.adapter!!.notifyItemChanged(0); chans.measure(0, 0); chans.layout(0, 0, 800, 600); repeat(4) { idle() }
+        assertTrue(chans.findViewHolderForAdapterPosition(0)!!.itemView.findViewById<android.widget.TextView>(R.id.now).text.contains("نشرة"))
+        // typing 2 on the remote plays the second channel
+        live.dispatchKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_2))
+        assertEquals("2", live.findViewById<android.widget.TextView>(R.id.numEntry).text.toString())
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1600))
+        assertTrue(ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getString("last", "")!!.contains("102"))
+        assertEquals("قناة 2", live.findViewById<android.widget.TextView>(R.id.infoName).text.toString())
+    }
 }

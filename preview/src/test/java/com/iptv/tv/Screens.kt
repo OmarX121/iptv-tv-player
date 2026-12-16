@@ -194,40 +194,91 @@ class Screens {
         paparazzi.snapshot(v)
     }
 
+    /** Stands in for the live picture: a lit news studio in blues. */
+    private fun fakeVideo() = android.graphics.drawable.LayerDrawable(arrayOf(
+        GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF0B2545.toInt(), 0xFF13315C.toInt(), 0xFF2A1B3D.toInt())),
+        GradientDrawable().apply { gradientType = GradientDrawable.RADIAL_GRADIENT; gradientRadius = 900f; setGradientCenter(0.25f, 0.45f)
+            colors = intArrayOf(0xAA5FA8D3.toInt(), 0x00000000) },
+        GradientDrawable().apply { gradientType = GradientDrawable.RADIAL_GRADIENT; gradientRadius = 500f; setGradientCenter(0.15f, 0.8f)
+            colors = intArrayOf(0x99E07A5F.toInt(), 0x00000000) },
+    ))
+
+    private val liveGroups = listOf("كل القنوات" to 412, "★ المفضلة" to 9, "أخبار" to 38, "رياضة" to 64, "أفلام" to 51, "أطفال" to 27, "وثائقي" to 18, "منوعات" to 44, "دينية" to 12)
+    private val liveChans = listOf(
+        Triple("الإخبارية HD", "21:00  ·  النشرة المسائية", 640), Triple("أخبار 24", "21:30  ·  حديث الساعة", 310),
+        Triple("العالم اليوم", "20:00  ·  تقرير خاص", 880), Triple("قناة الحدث", "21:15  ·  ملفات ساخنة", 420),
+        Triple("نشرة مباشرة", "أخبار", -1), Triple("الاقتصادية", "21:00  ·  الأسواق اليوم", 560), Triple("الطقس", "طقس", -1),
+        Triple("Sky News", "21:00  ·  World Tonight", 700))
+
     @Test fun live() {
         val v = paparazzi.inflate<View>(R.layout.activity_main)
-        v.f<View>(R.id.player).setBackgroundColor(0xFF20242A.toInt())
-        v.f<TextView>(R.id.title).text = "أخبار — 24"
-        v.f<TextView>(R.id.epgPanel).apply { visibility = View.VISIBLE; text = "الآن  21:00–22:00  النشرة المسائية\nالتالي  22:00–23:00  حوار مفتوح" }
-        val groups = listOf("كل القنوات", "★ المفضلة", "أخبار", "رياضة", "أفلام", "أطفال", "وثائقي")
+        v.f<View>(R.id.player).background = fakeVideo()
+        v.f<View>(R.id.overlay).background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(0xF70A0A0D.toInt(), 0xF00A0A0D.toInt(), 0xC80A0A0D.toInt(), 0x400A0A0D.toInt()))
+        v.f<TextView>(R.id.title).text = "أخبار"
+        v.f<TextView>(R.id.titleCount).text = "38 قناة"
+        v.f<TextView>(R.id.clock).text = "21:40"
+        v.f<TextView>(R.id.hint).text = "جودة البث: زر INFO مرتين"
+        v.f<View>(R.id.epgPanel).visibility = View.VISIBLE
+        v.f<TextView>(R.id.fcName).text = "أخبار 24"
+        v.f<TextView>(R.id.fcNowLabel).text = "الآن  ·  \u206621:30 – 22:30\u2069"
+        v.f<TextView>(R.id.fcTitle).text = "حديث الساعة"
+        v.f<android.widget.ProgressBar>(R.id.fcProg).progress = 310
+        v.f<TextView>(R.id.fcDesc).text = "ضيوف من الخليج يناقشون أبرز أحداث اليوم، مع تقارير مراسلينا من العواصم وقراءة في ما ينتظر الأسواق غداً."
+        v.f<TextView>(R.id.fcNext).text = "التالي  ·  22:30  النشرة الرياضية"
         v.f<RecyclerView>(R.id.groups).apply {
             layoutManager = LinearLayoutManager(context)
             adapter = object : RecyclerView.Adapter<VH>() {
-                override fun getItemCount() = groups.size
-                override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_row, p, false))
+                override fun getItemCount() = liveGroups.size
+                override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_group, p, false))
                 override fun onBindViewHolder(h: VH, i: Int) {
-                    h.itemView.f<View>(R.id.num).visibility = View.GONE; h.itemView.f<View>(R.id.logo).visibility = View.GONE
-                    h.itemView.f<TextView>(R.id.name).text = groups[i]; h.itemView.f<TextView>(R.id.extra).text = "${(i + 2) * 7}"
+                    h.itemView.f<TextView>(R.id.name).text = liveGroups[i].first
+                    h.itemView.f<TextView>(R.id.extra).text = "${liveGroups[i].second}"
                     h.itemView.isSelected = i == 2
                 }
             }
         }
-        val chans = listOf("الإخبارية HD", "أخبار 24", "العالم اليوم", "قناة الحدث", "نشرة مباشرة", "الاقتصادية", "الطقس")
         v.f<RecyclerView>(R.id.channels).apply {
             layoutManager = LinearLayoutManager(context)
             adapter = object : RecyclerView.Adapter<VH>() {
-                override fun getItemCount() = chans.size
-                override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_row, p, false))
+                override fun getItemCount() = liveChans.size
+                override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_channel, p, false))
                 override fun onBindViewHolder(h: VH, i: Int) {
+                    val (name, now, prog) = liveChans[i]
                     h.itemView.f<TextView>(R.id.num).text = "${i + 1}"
-                    h.itemView.f<ImageView>(R.id.logo).setImageDrawable(fakePoster(i))
-                    h.itemView.f<TextView>(R.id.name).text = chans[i]
+                    h.itemView.f<TextView>(R.id.initials).text = listOf("ال", "أ2", "الع", "قا", "نم", "اق", "ال", "SN")[i]
+                    if (i % 3 == 0) { h.itemView.f<ImageView>(R.id.logo).setImageDrawable(fakePoster(i)); h.itemView.f<View>(R.id.initials).visibility = View.INVISIBLE }
+                    h.itemView.f<TextView>(R.id.name).text = name
+                    h.itemView.f<TextView>(R.id.now).text = now
+                    h.itemView.f<android.widget.ProgressBar>(R.id.prog).apply { visibility = if (prog < 0) View.INVISIBLE else View.VISIBLE; progress = prog }
                     h.itemView.f<TextView>(R.id.extra).text = if (i == 0) "★" else ""
+                    if (i == 0) { h.itemView.isSelected = true; h.itemView.f<View>(R.id.live).visibility = View.VISIBLE
+                        h.itemView.f<TextView>(R.id.num).setTextColor(0xFFE9B949.toInt()) }
                     if (i == 1) { h.itemView.isFocusableInTouchMode = true; h.itemView.requestFocus() }
                 }
             }
         }
         paparazzi.snapshot(v)
+    }
+
+    @Test fun liveBanner() {
+        val v = paparazzi.inflate<View>(R.layout.activity_main)
+        v.f<View>(R.id.player).background = fakeVideo()
+        v.f<View>(R.id.overlay).visibility = View.GONE
+        v.f<View>(R.id.info).visibility = View.VISIBLE
+        v.f<TextView>(R.id.infoNum).text = "2"
+        v.f<TextView>(R.id.infoName).text = "أخبار 24"
+        v.f<TextView>(R.id.infoInitials).text = "أ2"
+        v.f<TextView>(R.id.infoGroup).text = "أخبار"
+        v.f<TextView>(R.id.infoEpg).apply { visibility = View.VISIBLE; text = "الآن  ·  21:30  حديث الساعة" }
+        v.f<android.widget.ProgressBar>(R.id.infoProg).apply { visibility = View.VISIBLE; progress = 310 }
+        v.f<TextView>(R.id.infoNext).apply { visibility = View.VISIBLE; text = "التالي  ·  22:30  النشرة الرياضية" }
+        v.f<TextView>(R.id.infoClock).text = "21:40"
+        v.f<TextView>(R.id.infoQuality).text = "●  \u20661080p · 50fps\u2069  ·  \u20664.6 Mbps\u2069"
+        paparazzi.snapshot(v)
+        v.f<View>(R.id.info).visibility = View.GONE
+        v.f<TextView>(R.id.numEntry).apply { visibility = View.VISIBLE; text = "12" }
+        paparazzi.snapshot(v, "number")
     }
 
     private fun qr(url: String): android.graphics.Bitmap {
@@ -272,7 +323,9 @@ class Screens {
         v.f<View>(R.id.player).setBackgroundColor(0xFF20242A.toInt())
         v.f<View>(R.id.overlay).visibility = View.GONE
         v.f<View>(R.id.info).visibility = View.VISIBLE
-        v.f<TextView>(R.id.infoName).text = "2  أخبار 24"
+        v.f<TextView>(R.id.infoNum).text = "2"
+        v.f<TextView>(R.id.infoName).text = "أخبار 24"
+        v.f<TextView>(R.id.infoInitials).text = "أ2"
         v.f<TextView>(R.id.infoGroup).text = "أخبار"
         v.f<TextView>(R.id.infoQuality).text = android.text.SpannableString("●  \u20661080p · 50fps\u2069  ·  \u20664.6 Mbps\u2069  ·  الأساسي").apply {
             setSpan(android.text.style.ForegroundColorSpan(0xFFE9B949.toInt()), 0, 1, 0) }

@@ -88,3 +88,37 @@ fun qrBitmap(text: String, size: Int): android.graphics.Bitmap {
     val px = IntArray(size * size) { i -> if (m[i % size, i / size]) 0xFF0A0A0D.toInt() else 0xFFFFFFFF.toInt() }
     return android.graphics.Bitmap.createBitmap(px, size, size, android.graphics.Bitmap.Config.ARGB_8888)
 }
+
+/** Keeps the focused row in the middle of a list and glides there, as TV guides do. */
+class CenterLayoutManager(ctx: Context) : androidx.recyclerview.widget.LinearLayoutManager(ctx) {
+    override fun requestChildRectangleOnScreen(parent: androidx.recyclerview.widget.RecyclerView, child: View,
+                                               rect: android.graphics.Rect, immediate: Boolean, focusedChildVisible: Boolean): Boolean {
+        val dy = (child.top + child.height / 2) - parent.height / 2
+        if (dy == 0) return false
+        if (immediate) parent.scrollBy(0, dy) else parent.smoothScrollBy(0, dy, android.view.animation.DecelerateInterpolator(1.5f))
+        return true
+    }
+
+    // rows above and below the screen are laid out early, so a held arrow key never waits for them
+    override fun calculateExtraLayoutSpace(state: androidx.recyclerview.widget.RecyclerView.State, extra: IntArray) {
+        extra[0] = height / 2; extra[1] = height / 2
+    }
+}
+
+/** The dark veil behind the live guide, deepest on the side the guide comes from. */
+fun sideScrim(rtl: Boolean): android.graphics.drawable.Drawable {
+    return android.graphics.drawable.GradientDrawable(
+        if (rtl) android.graphics.drawable.GradientDrawable.Orientation.RIGHT_LEFT else android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+        intArrayOf(0xF70A0A0D.toInt(), 0xF00A0A0D.toInt(), 0xC80A0A0D.toInt(), 0x400A0A0D.toInt()))
+}
+
+/** Two letters for a channel without a logo: "MBC 1" → "M1", "الجزيرة" → "ال". */
+fun initialsOf(name: String): String {
+    val words = name.replace(Regex("""[^\p{L}\p{N} ]"""), " ").split(' ').filter { it.isNotBlank() }
+        .filterNot { it.uppercase() in setOf("HD", "FHD", "SD", "4K", "UHD", "AR", "TV") }
+    return when {
+        words.isEmpty() -> "TV"
+        words.size == 1 -> words[0].take(2)
+        else -> "${words[0].first()}${words[1].first()}"
+    }.uppercase()
+}

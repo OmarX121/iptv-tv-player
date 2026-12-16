@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:enterFadeDuration="120" android:exitFadeDuration="160">
+    <item android:state_focused="true"><shape android:shape="oval"><gradient android:angle="0" android:startColor="?attr/orAccentLight" android:centerColor="?attr/orAccent" android:endColor="?attr/orAccentDeep"/></shape></item>
+    <item><shape android:shape="oval"><solid android:color="#CC1D1D26"/><stroke android:width="1dp" android:color="#3A3A46"/></shape></item>
+</selector>
