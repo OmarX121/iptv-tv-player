@@ -102,6 +102,31 @@ class AppTest {
         assertEquals(1, l.size); assertEquals("A", l[0].group)
     }
 
+    @Test fun phoneSetupSavesAccount() {
+        ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).edit().clear().commit()
+        val setup = Robolectric.buildActivity(SetupActivity::class.java).setup()
+        val link = SetupActivity.link!!
+        val client = okhttp3.OkHttpClient()
+        val base = "http://127.0.0.1:${link.port}/"
+        // wrong key is refused
+        assertEquals(403, client.newCall(okhttp3.Request.Builder().url(base + "?k=nope").build()).execute().use { it.code })
+        // phone page loads
+        val page = client.newCall(okhttp3.Request.Builder().url(base + "?k=${link.key}").build()).execute().use { it.body!!.string() }
+        assertTrue(page.contains("أرسل للشاشة"))
+        java.io.File("build/phone-page.html").writeText(page)
+        // phone submits the form
+        val form = okhttp3.FormBody.Builder().add("server", "http://srv.example:80").add("server2", "")
+            .add("user", "omar").add("pass", "p@ss word").add("m3u", "").build()
+        val code = client.newCall(okhttp3.Request.Builder().url(base + "?k=${link.key}").post(form).build()).execute().use { it.code }
+        assertEquals(200, code)
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1500))
+        val p = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        assertEquals("omar", p.getString("user", null))
+        assertEquals("p@ss word", p.getString("pass", null))
+        assertEquals("http://srv.example:80", p.getString("server", null))
+        assertTrue(setup.get().isFinishing)
+    }
+
     private fun idle() { repeat(30) { Thread.sleep(50); shadowOf(Looper.getMainLooper()).idle() } }
 
     @Test fun screensOpenWithoutCrashing() {

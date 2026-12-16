@@ -9,8 +9,8 @@ android {
         applicationId = "com.iptv.tv"
         minSdk = 24
         targetSdk = 35
-        versionCode = 6
-        versionName = "3.0"
+        versionCode = 7
+        versionName = "3.1"
     }
     buildFeatures { buildConfig = true }
     signingConfigs {
@@ -43,6 +43,7 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("io.coil-kt:coil:2.7.0")
+    implementation("com.google.zxing:core:3.5.3")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.8.2")
     testImplementation("androidx.test:core:1.6.1")

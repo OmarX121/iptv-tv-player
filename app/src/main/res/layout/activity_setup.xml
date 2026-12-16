@@ -1,28 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/screen_bg">
-    <LinearLayout android:layout_width="720dp" android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
-        android:orientation="vertical" android:padding="40dp">
-        <ImageView android:layout_width="96dp" android:layout_height="60dp" android:src="@drawable/logo_or" android:layout_marginBottom="10dp" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="إعداد الحساب" android:textSize="30sp" android:textStyle="bold" android:textColor="@color/ink" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp"
-            android:text="رابط قائمة M3U" android:textSize="17sp" android:textColor="@color/dim" />
-        <EditText android:id="@+id/m3u" style="@style/Field" android:inputType="textUri" android:hint="http://example.com/playlist.m3u" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp"
-            android:text="أو بيانات Xtream Codes" android:textSize="17sp" android:textColor="@color/dim" />
-        <EditText android:id="@+id/server" style="@style/Field" android:inputType="textUri" android:hint="http://server:port" />
-        <EditText android:id="@+id/server2" style="@style/Field" android:inputType="textUri" android:hint="سيرفر احتياطي (اختياري) http://server2:port" />
-        <EditText android:id="@+id/user" style="@style/Field" android:inputType="text" android:hint="اسم المستخدم" />
-        <EditText android:id="@+id/pass" style="@style/Field" android:inputType="text" android:hint="كلمة المرور" />
-        <CheckBox android:id="@+id/doh" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp" android:textSize="18sp" android:textColor="@color/ink"
-            android:buttonTint="@color/gold" android:padding="8dp"
-            android:text="DNS آمن (يتجاوز حجب مزوّد الإنترنت)" />
-        <TextView android:id="@+id/err" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" android:textSize="16sp" android:textColor="#FF6B6B" />
-        <Button android:id="@+id/save" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="20dp" android:text="حفظ وتحميل" android:textSize="18sp"
-            style="@style/ActionBtn" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/screen_bg"
+    android:orientation="horizontal" android:paddingStart="48dp" android:paddingEnd="48dp">
+
+    <!-- phone setup: QR code -->
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+        android:orientation="vertical" android:gravity="center">
+        <ImageView android:layout_width="96dp" android:layout_height="60dp" android:src="@drawable/logo_or" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+            android:text="اربط من جوالك" android:textSize="30sp" android:textStyle="bold" android:textColor="@color/ink" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:text="امسح الرمز بكاميرا الجوال واكتب بياناتك هناك" android:textSize="16sp" android:textColor="@color/dim" />
+        <FrameLayout android:layout_width="250dp" android:layout_height="250dp" android:layout_marginTop="18dp"
+            android:background="@drawable/qr_frame" android:padding="16dp">
+            <ImageView android:id="@+id/qr" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+        </FrameLayout>
+        <TextView android:id="@+id/qrUrl" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:textSize="15sp" android:textColor="@color/gold" android:textDirection="ltr" />
+        <TextView android:id="@+id/qrStatus" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:textSize="15sp" android:textColor="@color/dim" android:gravity="center"
+            android:text="الجوال والشاشة لازم يكونون على نفس شبكة الواي فاي" />
     </LinearLayout>
-</ScrollView>
+
+    <View android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginTop="60dp"
+        android:layout_marginBottom="60dp" android:background="@color/line" />
+
+    <!-- or type it with the remote -->
+    <ScrollView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+        android:paddingStart="36dp" android:clipToPadding="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingTop="40dp" android:paddingBottom="40dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="أو اكتب بالريموت" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/ink" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                android:text="بيانات Xtream Codes" android:textSize="15sp" android:textColor="@color/dim" />
+            <EditText android:id="@+id/server" style="@style/Field" android:inputType="textUri" android:hint="http://server:port" />
+            <EditText android:id="@+id/server2" style="@style/Field" android:inputType="textUri" android:hint="سيرفر احتياطي (اختياري)" />
+            <EditText android:id="@+id/user" style="@style/Field" android:inputType="text" android:hint="اسم المستخدم" />
+            <EditText android:id="@+id/pass" style="@style/Field" android:inputType="text" android:hint="كلمة المرور" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+                android:text="أو رابط قائمة M3U" android:textSize="15sp" android:textColor="@color/dim" />
+            <EditText android:id="@+id/m3u" style="@style/Field" android:inputType="textUri" android:hint="http://example.com/playlist.m3u" />
+            <CheckBox android:id="@+id/doh" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:textSize="16sp" android:textColor="@color/ink"
+                android:buttonTint="@color/gold" android:padding="8dp"
+                android:text="DNS آمن (يتجاوز حجب مزوّد الإنترنت)" />
+            <TextView android:id="@+id/err" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:textSize="15sp" android:textColor="#FF6B6B" />
+            <Button android:id="@+id/save" style="@style/ActionBtn" android:layout_marginTop="12dp" android:text="حفظ وتحميل" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

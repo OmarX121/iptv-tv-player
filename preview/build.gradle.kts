@@ -16,4 +16,5 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.media3:media3-ui:1.5.1")
+    testImplementation("com.google.zxing:core:3.5.3")
 }

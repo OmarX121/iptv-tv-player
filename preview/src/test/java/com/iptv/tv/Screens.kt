@@ -51,6 +51,18 @@ class Screens {
         paparazzi.snapshot(v, "home_movies_focused")
     }
 
+    @Test fun setup() {
+        val v = paparazzi.inflate<View>(R.layout.activity_setup)
+        val url = "http://192.168.1.24:8765/?k=3f9a1c07be52d4e86a"
+        val size = 400
+        val m = com.google.zxing.qrcode.QRCodeWriter().encode(url, com.google.zxing.BarcodeFormat.QR_CODE, size, size,
+            mapOf(com.google.zxing.EncodeHintType.MARGIN to 0))
+        val px = IntArray(size * size) { i -> if (m[i % size, i / size]) 0xFF0A0A0D.toInt() else 0xFFFFFFFF.toInt() }
+        v.f<ImageView>(R.id.qr).setImageBitmap(android.graphics.Bitmap.createBitmap(px, size, size, android.graphics.Bitmap.Config.ARGB_8888))
+        v.f<TextView>(R.id.qrUrl).text = "http://192.168.1.24:8765"
+        paparazzi.snapshot(v)
+    }
+
     @Test fun splash() {
         val v = paparazzi.inflate<View>(R.layout.activity_splash)
         listOf(R.id.logo, R.id.tag, R.id.ring, R.id.beam1, R.id.beam2).forEach { v.f<View>(it).alpha = 1f }
