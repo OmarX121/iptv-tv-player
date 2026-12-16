@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg">
+    <ImageView android:id="@+id/backdrop" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:alpha="0.28" />
+    <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/fade" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="horizontal" android:padding="40dp">
+        <com.iptv.tv.RatioImageView android:id="@+id/poster" android:layout_width="240dp"
+            android:layout_height="wrap_content" android:scaleType="centerCrop" android:background="#1E242B" />
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:orientation="vertical" android:layout_marginStart="36dp">
+            <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="34sp" android:textStyle="bold" android:textColor="@color/ink" android:maxLines="2" android:ellipsize="end" />
+            <TextView android:id="@+id/meta" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:textSize="17sp" android:textColor="@color/dim" />
+            <TextView android:id="@+id/plot" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:textSize="17sp" android:textColor="@color/ink"
+                android:maxLines="4" android:ellipsize="end" android:lineSpacingMultiplier="1.2" />
+            <TextView android:id="@+id/people" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:textSize="15sp" android:textColor="@color/dim"
+                android:maxLines="2" android:ellipsize="end" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginTop="20dp">
+                <Button android:id="@+id/play" style="@style/ActionBtn" android:text="▶  تشغيل" />
+                <Button android:id="@+id/resume" style="@style/ActionBtn" android:visibility="gone" />
+                <Button android:id="@+id/fav" style="@style/ActionBtn" />
+            </LinearLayout>
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/seasons"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="18dp" android:visibility="gone" android:clipToPadding="false" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/episodes"
+                android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+                android:layout_marginTop="8dp" android:visibility="gone" android:clipToPadding="false" />
+            <TextView android:id="@+id/msg" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:textSize="17sp" android:textColor="@color/dim" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

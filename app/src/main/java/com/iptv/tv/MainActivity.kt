@@ -67,10 +67,10 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.btnSettings).setOnClickListener { openSetup() }
         findViewById<View>(R.id.btnReload).setOnClickListener { loadPlaylist() }
         findViewById<View>(R.id.btnUpdate).setOnClickListener { Updater.check(this, manual = true) }
+        findViewById<android.widget.Button>(R.id.btnUpdate).text = "⌂  الرئيسية"
+        findViewById<View>(R.id.btnUpdate).setOnClickListener { finish() }
         findViewById<TextView>(R.id.hint).text = "ضغطة طويلة على قناة = مفضلة\nالإصدار ${BuildConfig.VERSION_NAME}"
         start()
-        Updater.check(this)
-        App.lastCrash(this)?.let { showStatus("حدث خطأ في المرة السابقة:\n$it", 15000) }
     }
 
     private fun buildPlayer() {
@@ -202,8 +202,52 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.infoGroup).text = c.group
         info.visibility = View.VISIBLE
         ui.removeCallbacks(hideInfo)
-        ui.postDelayed(hideInfo, 4000)
+        ui.postDelayed(hideInfo, 5000)
+        val ep = findViewById<TextView>(R.id.infoEpg)
+        val pr = findViewById<android.widget.ProgressBar>(R.id.infoProg)
+        ep.visibility = View.GONE; pr.visibility = View.GONE
+        epg(c) { list ->
+            if (playing != c || list.isEmpty()) return@epg
+            ep.text = epgText(list)
+            ep.visibility = View.VISIBLE
+            val now = list.first()
+            val t = System.currentTimeMillis()
+            if (now.start in 1..t && now.end > now.start) {
+                pr.progress = ((t - now.start) * 1000 / (now.end - now.start)).toInt()
+                pr.visibility = View.VISIBLE
+            }
+        }
     }
+    /** Fetches now/next for an Xtream channel off the main thread; silent when there is no guide. */
+    private fun epg(c: Channel, cb: (List<Program>) -> Unit) {
+        val cr = Xtream.creds(this) ?: return
+        val sid = Xtream.streamIdOf(c.url) ?: return
+        thread {
+            val r = runCatching { Xtream.shortEpg(this, cr, sid) }.getOrDefault(emptyList())
+            ui.post { if (!isFinishing) cb(r) }
+        }
+    }
+
+    private fun epgText(list: List<Program>): String {
+        val t = System.currentTimeMillis()
+        return list.take(2).mapIndexed { i, p ->
+            val label = if (i == 0 && p.start <= t) "الآن" else "التالي"
+            "$label  ${Xtream.fmtTime(p.start)}–${Xtream.fmtTime(p.end)}  ${p.title}"
+        }.joinToString("\n")
+    }
+
+    private var epgFocus: Channel? = null
+    private val epgPanelR = Runnable {
+        val c = epgFocus ?: return@Runnable
+        val panel = findViewById<TextView>(R.id.epgPanel)
+        epg(c) { list ->
+            if (epgFocus != c) return@epg
+            if (list.isEmpty()) { panel.visibility = View.GONE; return@epg }
+            panel.text = epgText(list) + (list.first().desc.takeIf { it.isNotBlank() }?.let { "\n\n$it" } ?: "")
+            panel.visibility = View.VISIBLE
+        }
+    }
+
     private val hideInfo = Runnable { findViewById<View>(R.id.info).visibility = View.GONE }
 
     private fun showStatus(t: String, autoHideMs: Long = -1) {
@@ -290,6 +334,13 @@ class MainActivity : Activity() {
             h.itemView.isSelected = c == playing
             if (c.logo.isNotEmpty()) h.logo.load(c.logo) { crossfade(false) } else h.logo.setImageDrawable(null)
             h.itemView.setOnClickListener { play(c, list); hideOverlay() }
+            h.itemView.setOnFocusChangeListener { _, has ->
+                if (!has) return@setOnFocusChangeListener
+                epgFocus = c
+                findViewById<TextView>(R.id.epgPanel).visibility = View.GONE
+                ui.removeCallbacks(epgPanelR)
+                ui.postDelayed(epgPanelR, 400)
+            }
             h.itemView.setOnLongClickListener {
                 if (!favs.remove(c.url)) favs.add(c.url)
                 prefs.edit().putStringSet("favs", HashSet(favs)).apply()

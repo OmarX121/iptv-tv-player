@@ -61,6 +61,7 @@ object Playlist {
             for (s in servers(ctx)) {
                 try {
                     val list = loadXtream(ctx, s, u, pw, progress)
+                    p.edit().putString("activeServer", s).apply()
                     writeCache(list, cache)
                     return list
                 } catch (e: AccountException) {

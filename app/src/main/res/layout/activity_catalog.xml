@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:background="@color/bg">
+    <LinearLayout android:layout_width="250dp" android:layout_height="match_parent"
+        android:orientation="vertical" android:background="#12161A" android:paddingTop="24dp">
+        <TextView android:id="@+id/heading" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="26sp" android:textStyle="bold" android:textColor="@color/accent"
+            android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="14dp" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/cats"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:paddingStart="8dp" android:paddingEnd="8dp" android:clipToPadding="false" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+        android:orientation="vertical" android:paddingTop="20dp" android:paddingStart="16dp" android:paddingEnd="16dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/catTitle" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:textSize="20sp" android:textColor="@color/ink"
+                android:singleLine="true" android:ellipsize="end" />
+            <EditText android:id="@+id/search" style="@style/Field" android:layout_width="320dp"
+                android:layout_marginTop="0dp" android:hint="🔍  بحث" android:inputType="text"
+                android:imeOptions="actionSearch" android:textDirection="locale" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="12dp">
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/grid"
+                android:layout_width="match_parent" android:layout_height="match_parent"
+                android:clipToPadding="false" android:paddingBottom="40dp" android:paddingTop="8dp" />
+            <TextView android:id="@+id/msg" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="center" android:textSize="20sp" android:textColor="@color/dim" android:gravity="center" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

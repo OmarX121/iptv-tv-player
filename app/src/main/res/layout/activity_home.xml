@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/bg"
+    android:paddingStart="48dp" android:paddingEnd="48dp" android:paddingTop="32dp" android:paddingBottom="24dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/app_name" android:textSize="32sp" android:textStyle="bold" android:textColor="@color/accent" />
+            <TextView android:id="@+id/account" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:textSize="16sp" android:textColor="@color/dim" />
+        </LinearLayout>
+        <TextView android:id="@+id/clock" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="26sp" android:textColor="@color/ink" android:layout_marginEnd="24dp" />
+        <Button android:id="@+id/update" style="@style/ActionBtn" android:text="⬇  تحديث" />
+        <Button android:id="@+id/settings" style="@style/ActionBtn" android:text="⚙  الإعدادات" android:layout_marginEnd="0dp" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:orientation="horizontal" android:layout_marginTop="28dp" android:layout_marginBottom="20dp">
+        <LinearLayout android:id="@+id/tileLive" style="@style/Tile" android:backgroundTint="#FF4F00">
+            <TextView style="@style/TileIcon" android:text="📡" />
+            <TextView style="@style/TileText" android:text="البث المباشر" />
+            <TextView android:id="@+id/liveSub" style="@style/TileSub" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tileMovies" style="@style/Tile" android:backgroundTint="#2F6FDE">
+            <TextView style="@style/TileIcon" android:text="🎬" />
+            <TextView style="@style/TileText" android:text="الأفلام" />
+            <TextView android:id="@+id/moviesSub" style="@style/TileSub" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tileSeries" style="@style/Tile" android:backgroundTint="#8E3BD1" android:layout_marginEnd="0dp">
+            <TextView style="@style/TileIcon" android:text="📺" />
+            <TextView style="@style/TileText" android:text="المسلسلات" />
+            <TextView android:id="@+id/seriesSub" style="@style/TileSub" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView android:id="@+id/contTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="متابعة المشاهدة" android:textSize="20sp" android:textStyle="bold" android:textColor="@color/ink" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/cont"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:clipToPadding="false" android:clipChildren="false" />
+</LinearLayout>
