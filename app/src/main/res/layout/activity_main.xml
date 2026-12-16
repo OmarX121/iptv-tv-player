@@ -22,7 +22,11 @@
         <ProgressBar android:id="@+id/infoProg" style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="6dp"
             android:progressTint="@color/accent" android:max="1000" android:visibility="gone" />
+        <TextView android:id="@+id/infoQuality" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:textSize="15sp" android:textColor="@color/dim" />
     </LinearLayout>
+
+    <include android:id="@+id/qPanel" layout="@layout/part_quality" />
 
     <TextView android:id="@+id/status" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="40dp"
@@ -39,6 +43,7 @@
                 android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
                 android:paddingStart="8dp" android:paddingEnd="8dp" android:clipToPadding="false" />
             <Button android:id="@+id/btnReload" style="@style/PanelBtn" android:drawableStart="@drawable/ic_refresh" android:drawablePadding="12dp" android:drawableTint="@color/gold" android:text="تحديث القائمة" />
+            <Button android:id="@+id/btnQuality" style="@style/PanelBtn" android:drawableStart="@drawable/ic_speed" android:drawablePadding="12dp" android:drawableTint="@color/gold" android:text="فحص جودة البث" />
             <Button android:id="@+id/btnSettings" style="@style/PanelBtn" android:drawableStart="@drawable/ic_tune" android:drawablePadding="12dp" android:drawableTint="@color/gold" android:text="الإعدادات" />
             <Button android:id="@+id/btnUpdate" style="@style/PanelBtn" android:drawableStart="@drawable/ic_back" android:drawablePadding="12dp" android:drawableTint="@color/gold" android:text="الرئيسية" />
             <TextView android:id="@+id/hint" android:layout_width="match_parent" android:layout_height="wrap_content"

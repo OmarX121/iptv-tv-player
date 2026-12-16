@@ -2,7 +2,6 @@ package com.iptv.tv
 
 import android.app.Activity
 import android.content.Context
-import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -11,10 +10,6 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
-import com.google.zxing.qrcode.QRCodeWriter
-import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 
 /** Account setup: scan a QR code and fill the details on the phone, or type them with the remote. */
 class SetupActivity : Activity() {
@@ -60,7 +55,7 @@ class SetupActivity : Activity() {
             status.text = "الشاشة غير متصلة بالشبكة — استخدم الريموت"
             return
         }
-        findViewById<ImageView>(R.id.qr).setImageBitmap(qr(url, 600))
+        findViewById<ImageView>(R.id.qr).setImageBitmap(qrBitmap(url, 600))
         findViewById<TextView>(R.id.qrUrl).text = url.substringBefore("/?")
     }
 
@@ -105,12 +100,5 @@ class SetupActivity : Activity() {
         super.onDestroy()
         ui.removeCallbacksAndMessages(null)
         link?.stop(); link = null
-    }
-
-    private fun qr(text: String, size: Int): Bitmap {
-        val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size,
-            mapOf(EncodeHintType.MARGIN to 0, EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M))
-        val px = IntArray(size * size) { i -> if (m[i % size, i / size]) 0xFF0A0A0D.toInt() else 0xFFFFFFFF.toInt() }
-        return Bitmap.createBitmap(px, size, size, Bitmap.Config.ARGB_8888)
     }
 }

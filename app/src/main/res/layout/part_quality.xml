@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- stream quality: picture, speed, buffering, and where a problem comes from -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="420dp" android:layout_height="wrap_content"
+    android:layout_gravity="top|end" android:layout_margin="32dp" android:orientation="vertical"
+    android:background="@drawable/glass_bg" android:padding="22dp" android:visibility="gone">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <View android:id="@+id/qDot" android:layout_width="14dp" android:layout_height="14dp" android:background="@drawable/dot" />
+        <TextView android:id="@+id/qState" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:layout_marginStart="10dp" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/ink" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="جودة البث" android:textSize="14sp" android:textColor="@color/gold" />
+    </LinearLayout>
+    <TextView android:id="@+id/qBody" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:textSize="17sp" android:lineSpacingExtra="6dp" android:textColor="@color/ink" />
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp"
+        android:background="@color/line" />
+    <TextView android:id="@+id/qVerdict" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:textSize="16sp" android:lineSpacingExtra="4dp" android:textColor="@color/goldLight" />
+</LinearLayout>

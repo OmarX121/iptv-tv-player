@@ -44,7 +44,7 @@ class Screens {
         v.f<TextView>(R.id.clock).text = "21:40"
         v.f<TextView>(R.id.date).text = "الأربعاء 16 ديسمبر"
         v.f<TextView>(R.id.tileContSub).text = "3 بانتظارك"
-        v.f<TextView>(R.id.tileUpdateSub).text = "الإصدار 3.0"
+        v.f<TextView>(R.id.tileUpdateSub).text = "الإصدار 3.2"
         v.f<View>(R.id.tileLive).apply { isFocusableInTouchMode = true; requestFocus() }
         paparazzi.snapshot(v, "home_live_focused")
         v.f<View>(R.id.tileMovies).apply { isFocusableInTouchMode = true; requestFocus(); scaleX = 1.04f; scaleY = 1.04f }
@@ -180,6 +180,61 @@ class Screens {
                 }
             }
         }
+        paparazzi.snapshot(v)
+    }
+
+    private fun qr(url: String): android.graphics.Bitmap {
+        val size = 400
+        val m = com.google.zxing.qrcode.QRCodeWriter().encode(url, com.google.zxing.BarcodeFormat.QR_CODE, size, size,
+            mapOf(com.google.zxing.EncodeHintType.MARGIN to 0))
+        val px = IntArray(size * size) { i -> if (m[i % size, i / size]) 0xFF0A0A0D.toInt() else 0xFFFFFFFF.toInt() }
+        return android.graphics.Bitmap.createBitmap(px, size, size, android.graphics.Bitmap.Config.ARGB_8888)
+    }
+
+    private fun bar(v: View, title: String, icon: Int) {
+        v.f<TextView>(R.id.heading).text = title
+        v.f<ImageView>(R.id.topIcon).setImageResource(icon)
+        v.f<TextView>(R.id.clock).text = "21:40"
+    }
+
+    @Test fun tonight() {
+        val v = paparazzi.inflate<View>(R.layout.activity_tonight)
+        bar(v, "وش أشوف الليلة؟", R.drawable.ic_spark)
+        v.f<View>(R.id.card).visibility = View.VISIBLE
+        v.f<ImageView>(R.id.poster).setImageDrawable(fakePoster(1))
+        v.f<ImageView>(R.id.backdrop).setImageDrawable(fakePoster(1))
+        v.f<TextView>(R.id.title).text = "ليل المدينة"
+        v.f<TextView>(R.id.reason).text = "لأنك تحب «أكشن»"
+        v.f<TextView>(R.id.meta).text = "فيلم  ·  2024  ·  ★ 7.8  ·  أفلام أكشن"
+        v.f<TextView>(R.id.plot).text = "محقق يلاحق عصابة في ليلة واحدة عبر شوارع مدينة لا تنام، وكل دقيقة تقرّبه من الحقيقة وتبعده عن عائلته."
+        v.f<View>(R.id.kMovies).alpha = 0.55f; v.f<View>(R.id.kSeries).alpha = 0.55f
+        v.f<View>(R.id.play).apply { isFocusableInTouchMode = true; requestFocus() }
+        paparazzi.snapshot(v)
+    }
+
+    @Test fun remote() {
+        val v = paparazzi.inflate<View>(R.layout.activity_remote)
+        bar(v, "ريموت الجوال", R.drawable.ic_phone)
+        v.f<ImageView>(R.id.qr).setImageBitmap(qr("http://192.168.1.24:8766/r?k=3f9a1c07be52d4e86a"))
+        v.f<TextView>(R.id.qrUrl).text = "http://192.168.1.24:8766"
+        paparazzi.snapshot(v)
+    }
+
+    @Test fun quality() {
+        val v = paparazzi.inflate<View>(R.layout.activity_main)
+        v.f<View>(R.id.player).setBackgroundColor(0xFF20242A.toInt())
+        v.f<View>(R.id.overlay).visibility = View.GONE
+        v.f<View>(R.id.info).visibility = View.VISIBLE
+        v.f<TextView>(R.id.infoName).text = "2  أخبار 24"
+        v.f<TextView>(R.id.infoGroup).text = "أخبار"
+        v.f<TextView>(R.id.infoQuality).text = android.text.SpannableString("●  \u20661080p · 50fps\u2069  ·  \u20664.6 Mbps\u2069  ·  الأساسي").apply {
+            setSpan(android.text.style.ForegroundColorSpan(0xFFE9B949.toInt()), 0, 1, 0) }
+        val q = v.f<View>(R.id.qPanel)
+        q.visibility = View.VISIBLE
+        q.f<View>(R.id.qDot).background.setTint(0xFFE9B949.toInt())
+        q.f<TextView>(R.id.qState).text = "تقطيع بسيط"
+        q.f<TextView>(R.id.qBody).text = "الصورة:  \u20661080p · 50fps\u2069\nسرعة الاستلام:  \u20664.6 Mbps\u2069\nالمخزّن مسبقاً:  6 ث\nالتقطيع:  2 بآخر دقيقة\nالسيرفر:  الأساسي"
+        q.f<TextView>(R.id.qVerdict).text = "⚠ المشكلة من السيرفر: الإنترنت عندك \u206685 Mbps\u2069 والسيرفر يرد خلال \u20661900 ms\u2069 — بننقلك للسيرفر الاحتياطي تلقائياً"
         paparazzi.snapshot(v)
     }
 }

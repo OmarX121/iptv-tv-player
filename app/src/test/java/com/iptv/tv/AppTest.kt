@@ -165,4 +165,136 @@ class AppTest {
         PlayerActivity.start(live, listOf(PlayerActivity.Entry("ep:1", server.url("/a.mp4").toString(), "t", "s", "", "episode", "77")), 0)
         Robolectric.buildActivity(PlayerActivity::class.java, Intent(ctx, PlayerActivity::class.java)).setup().pause().stop().destroy()
     }
+
+    @Test fun streamMovesToBackupServer() {
+        val p = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        val main = "http://127.0.0.1:1"
+        val backup = server.url("/").toString().trimEnd('/')
+        assertEquals(listOf(main, backup), Servers.list(ctx))
+        assertEquals(main, Servers.active(ctx))
+        // a stream loaded from the backup is played on the server in use
+        assertEquals("$main/live/u/p/101.ts", Servers.route(ctx, "$backup/live/u/p/101.ts"))
+        // the main server stops: move to the backup, and everything follows it
+        assertEquals("$backup/live/u/p/101.ts", Servers.failover(ctx, "$main/live/u/p/101.ts"))
+        assertEquals(backup, p.getString("activeServer", null))
+        assertEquals("$backup/movie/u/p/5.mkv", Servers.route(ctx, "$main/movie/u/p/5.mkv"))
+        assertEquals("الاحتياطي", Servers.label(ctx))
+        assertEquals(backup, Xtream.creds(ctx)!!.server)
+        // a link that is not on either server is left alone; M3U lists have no backup
+        assertEquals("http://other/x.ts", Servers.route(ctx, "http://other/x.ts"))
+        p.edit().putString("m3u", "http://list").commit()
+        assertEquals(null, Servers.failover(ctx, "$main/live/u/p/101.ts"))
+    }
+
+    @Test fun qualityCheckNamesTheCulprit() {
+        fun v(online: Boolean, inet: Double?, ms: Long?, stalls: Int = 0) =
+            Diagnose.verdict(online, inet, ms, true, 6.0, stalls, hasBackup = true)
+        assertEquals(Diagnose.OFFLINE, v(false, null, null).culprit)
+        assertEquals(Diagnose.INTERNET, v(true, 4.0, 80).culprit)       // 4 Mbps for an HD stream
+        assertTrue(v(true, 4.0, 80).text.contains("الإنترنت عندك"))
+        assertEquals(Diagnose.SERVER, v(true, 80.0, null).culprit)      // fast internet, server silent
+        assertEquals(Diagnose.SERVER, v(true, 80.0, 2400).culprit)      // fast internet, slow server
+        assertEquals(Diagnose.SERVER, v(true, 80.0, 120, stalls = 3).culprit)
+        assertTrue(v(true, 80.0, 120, stalls = 3).text.contains("الاحتياطي"))
+        assertEquals(Diagnose.OK, v(true, 80.0, 120).culprit)
+        // the server answer time is measured without an account or a second stream
+        val ms = Diagnose.serverMs(ctx, server.url("/live/u/p/101.ts").toString())
+        assertTrue(ms != null && ms >= 0)
+        assertEquals(null, Diagnose.serverMs(ctx, "http://127.0.0.1:1/live/u/p/1.ts"))
+    }
+
+    @Test fun tonightFollowsTaste() {
+        fun m(id: String, cat: String, rating: String = "6", genre: String = "") = Item(id, "m$id", "p", rating, cat, "mp4", genre = genre)
+        val movies = listOf(m("1", "action"), m("2", "action"), m("3", "action"), m("4", "drama", "9.5"), m("5", "kids", "9.9"))
+        val shows = listOf(Item("70", "s70", "p", "8", "comedy", "", genre = "كوميديا"), Item("71", "s71", "p", "5", "comedy", "", genre = "كوميديا, عائلي"))
+        val watched = listOf(
+            Watched("vod:1", "m1", "", "", "", 100, 100, "movie", "1", 0),
+            Watched("ep:9", "s70", "", "", "", 10, 100, "episode", "70", 0))
+        val t = Tonight.taste(movies, shows, watched, setOf("2"), emptySet())
+        val names = mapOf("m:action" to "أكشن")
+        val rnd = kotlin.random.Random(7)
+        val got = (1..40).map { Tonight.pick(movies, shows, Tonight.MOVIES, t, emptySet(), names, rnd)!! }
+        // never something already watched or saved, mostly from the section they watch
+        assertTrue(got.none { it.item.id == "1" || it.item.id == "2" })
+        assertTrue(got.count { it.item.id == "3" } > got.size / 2)
+        assertTrue(got.first { it.item.id == "3" }.reason.contains("أكشن"))
+        // series: the one not started yet, for the genre they like
+        val s = Tonight.pick(movies, shows, Tonight.SERIES, t, emptySet(), names, rnd)!!
+        assertEquals("71", s.item.id); assertTrue(s.series); assertTrue(s.reason.contains("كوميديا"))
+        // "another one" never repeats until the list runs out
+        assertEquals(null, Tonight.pick(movies, shows, Tonight.SERIES, t, setOf("s:71"), names, rnd))
+        // no history yet: still suggests, best rated first
+        val fresh = Tonight.taste(movies, shows, emptyList(), emptySet(), emptySet())
+        assertTrue(Tonight.pick(movies, shows, Tonight.BOTH, fresh, emptySet(), names, rnd) != null)
+    }
+
+    /** Sends a request from another thread while the UI thread keeps running. */
+    private fun call(req: okhttp3.Request): Pair<Int, String> {
+        var out: Pair<Int, String>? = null
+        val t = Thread { out = okhttp3.OkHttpClient().newCall(req).execute().use { it.code to it.body!!.string() } }
+        t.start()
+        while (t.isAlive) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(20) }
+        return out!!
+    }
+
+    @Test fun phoneRemoteDrivesTheTv() {
+        Remote.inject = false
+        val home = Robolectric.buildActivity(HomeActivity::class.java).setup().visible().get()
+        idle()
+        val key = Remote.key(ctx)
+        val base = "http://127.0.0.1:${Remote.port}"
+        fun get(path: String) = call(okhttp3.Request.Builder().url(base + path).build())
+        fun post(path: String, vararg kv: Pair<String, String>) = call(okhttp3.Request.Builder().url("$base$path?k=$key")
+            .post(okhttp3.FormBody.Builder().apply { kv.forEach { add(it.first, it.second) } }.build()).build())
+
+        assertEquals(403, get("/r?k=wrong").first)
+        assertEquals(403, post("/c", "c" to "down").let { get("/c?k=nope").first })
+        val page = get("/r?k=$key")
+        assertEquals(200, page.first)
+        assertTrue(page.second.contains("اكتب للبحث"))
+        java.io.File("build/remote-page.html").writeText(page.second)
+        assertTrue(get("/s?k=$key").second.contains("الرئيسية"))
+
+        // arrow down from the live tile reaches the tile under it
+        // the test window starts in touch mode; a TV remote does not
+        listOf(R.id.tileLive, R.id.tileTonight).forEach { home.findViewById<android.view.View>(it).isFocusableInTouchMode = true }
+        val tl = home.findViewById<android.view.View>(R.id.tileLive)
+        tl.requestFocus()
+        assertEquals(R.id.tileLive, home.window.decorView.findFocus()?.id)
+        post("/c", "c" to "down")
+        assertEquals(R.id.tileTonight, home.window.decorView.findFocus()?.id)
+        // OK opens it
+        post("/c", "c" to "ok")
+        assertEquals(TonightActivity::class.java.name, shadowOf(home).nextStartedActivity.component!!.className)
+        // typing on the phone opens search with the text
+        post("/t", "q" to "فيلم")
+        val i = shadowOf(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()).nextStartedActivity
+        assertEquals(BrowseActivity::class.java.name, i.component!!.className)
+        assertEquals("فيلم", i.getStringExtra("q"))
+        // a new key locks out the phone
+        Remote.resetKey(ctx)
+        assertEquals(403, get("/r?k=$key").first)
+    }
+
+    @Test fun tonightAndQualityScreens() {
+        val home = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
+        idle()
+        val tn = Robolectric.buildActivity(TonightActivity::class.java).setup().get()
+        idle()
+        val title = tn.findViewById<android.widget.TextView>(R.id.title).text.toString()
+        assertTrue(title == "فيلم" || title == "مسلسل")
+        tn.findViewById<android.view.View>(R.id.another).performClick()
+        assertTrue(tn.findViewById<android.widget.TextView>(R.id.reason).text.isNotBlank())
+        Robolectric.buildActivity(RemoteActivity::class.java).setup()
+        // live: the quality panel opens and fills in
+        val live = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        idle()
+        live.toggleQuality()
+        val panel = live.findViewById<android.view.View>(R.id.qPanel)
+        assertEquals(android.view.View.VISIBLE, panel.visibility)
+        assertTrue(panel.findViewById<android.widget.TextView>(R.id.qBody).text.contains("السيرفر"))
+        live.toggleQuality()
+        assertEquals(android.view.View.GONE, panel.visibility)
+        home.finish()
+    }
 }

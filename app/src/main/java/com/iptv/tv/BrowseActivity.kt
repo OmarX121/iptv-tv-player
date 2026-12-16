@@ -60,6 +60,7 @@ class BrowseActivity : Activity() {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
         })
+        intent.getStringExtra("q")?.takeIf { it.isNotBlank() }?.let { search.setText(it); search.setSelection(it.length) }
         load()
     }
 

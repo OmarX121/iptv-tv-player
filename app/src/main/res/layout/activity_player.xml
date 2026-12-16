@@ -13,4 +13,5 @@
     <TextView android:id="@+id/status" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_gravity="center" android:background="@color/panel" android:padding="16dp"
         android:textSize="18sp" android:textColor="@color/ink" android:visibility="gone" />
+    <include android:id="@+id/qPanel" layout="@layout/part_quality" />
 </FrameLayout>

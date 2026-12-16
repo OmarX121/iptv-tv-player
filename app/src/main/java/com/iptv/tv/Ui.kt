@@ -47,3 +47,12 @@ fun ImageView.poster(url: String?) {
 
 private fun ImageView.load(url: String) = coil.Coil.imageLoader(context).enqueue(
     coil.request.ImageRequest.Builder(context).data(url).target(this).crossfade(150).build())
+
+/** A QR code drawn dark on white, [size] pixels square. */
+fun qrBitmap(text: String, size: Int): android.graphics.Bitmap {
+    val m = com.google.zxing.qrcode.QRCodeWriter().encode(text, com.google.zxing.BarcodeFormat.QR_CODE, size, size,
+        mapOf(com.google.zxing.EncodeHintType.MARGIN to 0,
+            com.google.zxing.EncodeHintType.ERROR_CORRECTION to com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.M))
+    val px = IntArray(size * size) { i -> if (m[i % size, i / size]) 0xFF0A0A0D.toInt() else 0xFFFFFFFF.toInt() }
+    return android.graphics.Bitmap.createBitmap(px, size, size, android.graphics.Bitmap.Config.ARGB_8888)
+}

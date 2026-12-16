@@ -27,7 +27,7 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import kotlin.concurrent.thread
 
-class MainActivity : Activity() {
+class MainActivity : Activity(), QualityHost {
     private lateinit var player: ExoPlayer
     private lateinit var overlay: View
     private lateinit var groupsRv: RecyclerView
@@ -42,6 +42,7 @@ class MainActivity : Activity() {
     private var playing: Channel? = null
     private var playingList: List<Channel> = emptyList()
     private var retries = 0
+    private lateinit var health: StreamHealth
     private var counts: Map<String, Int> = emptyMap()
 
     private val prefs by lazy { getSharedPreferences("cfg", Context.MODE_PRIVATE) }
@@ -66,34 +67,62 @@ class MainActivity : Activity() {
         buildPlayer()
         findViewById<View>(R.id.btnSettings).setOnClickListener { openSetup() }
         findViewById<View>(R.id.btnReload).setOnClickListener { loadPlaylist() }
-        findViewById<View>(R.id.btnUpdate).setOnClickListener { Updater.check(this, manual = true) }
         findViewById<View>(R.id.btnUpdate).setOnClickListener { finish() }
-        findViewById<TextView>(R.id.hint).text = "ضغطة طويلة على قناة = مفضلة\nالإصدار ${BuildConfig.VERSION_NAME}"
+        findViewById<View>(R.id.btnQuality).setOnClickListener { hideOverlay(); health.show(diagnose = true) }
+        findViewById<TextView>(R.id.hint).text = "ضغطة طويلة على قناة = مفضلة\nزر INFO مرتين = جودة البث\nالإصدار ${BuildConfig.VERSION_NAME}"
         start()
     }
 
     private fun buildPlayer() {
-        if (::player.isInitialized) player.release()
-        val http = OkHttpDataSource.Factory(Net.client(this)).setUserAgent(USER_AGENT)
+        if (::player.isInitialized) { player.release(); health.release() }
+        health = StreamHealth(this, findViewById(R.id.qPanel))
+        health.badge = findViewById(R.id.infoQuality)
+        health.onStuck = { switchServer() }
+        health.onServerBad = { switchServer() }
+        val http = OkHttpDataSource.Factory(Net.client(this)).setUserAgent(USER_AGENT).setTransferListener(health)
         player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(this).setDataSourceFactory(http))
             .build()
         findViewById<PlayerView>(R.id.player).player = player
+        health.attach(player)
         player.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_READY) { hideStatus(); retries = 0 }
             }
             override fun onPlayerError(error: PlaybackException) {
-                if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW || retries < 2) {
-                    retries++
-                    showStatus("إعادة الاتصال…")
-                    ui.postDelayed({ player.prepare(); player.play() }, 1500)
-                } else {
-                    showStatus("تعذّر تشغيل القناة (${error.errorCodeName})", 0)
+                if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                    player.seekToDefaultPosition(); player.prepare(); player.play(); return
+                }
+                retries++
+                when {
+                    // a short blip: try the same server once, then move to the backup
+                    retries == 1 -> retry()
+                    retries == 2 && switchServer() -> {}
+                    retries <= 3 -> retry()
+                    else -> showStatus("تعذّر تشغيل القناة (${error.errorCodeName})", 0)
                 }
             }
         })
     }
+
+    private fun retry() {
+        showStatus("إعادة الاتصال…")
+        ui.postDelayed({ player.prepare(); player.play() }, 1200)
+    }
+
+    /** Moves the channel to the other server without stopping; false when there is no backup. */
+    private fun switchServer(): Boolean {
+        val cur = player.currentMediaItem?.localConfiguration?.uri?.toString() ?: return false
+        val alt = Servers.failover(this, cur) ?: return false
+        player.setMediaItem(media(alt))
+        player.prepare()
+        player.playWhenReady = true
+        health.reset()
+        showStatus("تحوّلنا للسيرفر ${Servers.label(this)} ✓", 3000)
+        return true
+    }
+
+    override fun toggleQuality() { hideOverlay(); health.toggle() }
 
     private fun start() { if (!Playlist.isConfigured(this)) openSetup() else loadPlaylist() }
 
@@ -174,18 +203,23 @@ class MainActivity : Activity() {
         playingList = inList
         retries = 0
         prefs.edit().putString("last", c.url).apply()
-        val path = Uri.parse(c.url).lastPathSegment.orEmpty().lowercase()
-        val item = MediaItem.Builder().setUri(c.url)
-        when {
-            path.endsWith(".m3u8") || path.endsWith(".m3u") -> item.setMimeType(MimeTypes.APPLICATION_M3U8)
-            path.endsWith(".mpd") -> item.setMimeType(MimeTypes.APPLICATION_MPD)
-        }
-        player.setMediaItem(item.build())
+        health.reset()
+        player.setMediaItem(media(Servers.route(this, c.url)))
         player.prepare()
         player.playWhenReady = true
         showStatus("جارٍ التحميل…")
         showInfo(c)
         chansRv.adapter?.notifyDataSetChanged()
+    }
+
+    private fun media(url: String): MediaItem {
+        val path = Uri.parse(url).lastPathSegment.orEmpty().lowercase()
+        val item = MediaItem.Builder().setUri(url)
+        when {
+            path.endsWith(".m3u8") || path.endsWith(".m3u") -> item.setMimeType(MimeTypes.APPLICATION_M3U8)
+            path.endsWith(".mpd") -> item.setMimeType(MimeTypes.APPLICATION_MPD)
+        }
+        return item.build()
     }
 
     private fun step(d: Int) {
@@ -200,6 +234,7 @@ class MainActivity : Activity() {
         val n = playingList.indexOf(c) + 1
         findViewById<TextView>(R.id.infoName).text = if (n > 0) "$n  ${c.name}" else c.name
         findViewById<TextView>(R.id.infoGroup).text = c.group
+        findViewById<TextView>(R.id.infoQuality).text = health.badgeText()
         info.visibility = View.VISIBLE
         ui.removeCallbacks(hideInfo)
         ui.postDelayed(hideInfo, 5000)
@@ -283,14 +318,21 @@ class MainActivity : Activity() {
                 KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS, KeyEvent.KEYCODE_PROG_RED -> { openSetup(); return true }
                 KeyEvent.KEYCODE_CHANNEL_UP -> { step(-1); return true }
                 KeyEvent.KEYCODE_CHANNEL_DOWN -> { step(1); return true }
-                KeyEvent.KEYCODE_BACK -> if (open && playing != null) { hideOverlay(); return true }
+                KeyEvent.KEYCODE_BACK -> {
+                    if (open && playing != null) { hideOverlay(); return true }
+                    if (!open && health.isOpen()) { health.hide(); return true }
+                }
             }
             if (!open) when (e.keyCode) {
                 KeyEvent.KEYCODE_DPAD_UP -> { step(-1); return true }
                 KeyEvent.KEYCODE_DPAD_DOWN -> { step(1); return true }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> { showOverlay(); return true }
-                KeyEvent.KEYCODE_INFO -> { playing?.let { showInfo(it) }; return true }
+                KeyEvent.KEYCODE_INFO -> {
+                    // first press: channel banner; second press while it shows: quality panel
+                    if (findViewById<View>(R.id.info).visibility == View.VISIBLE) health.toggle() else playing?.let { showInfo(it) }
+                    return true
+                }
             }
         }
         return super.dispatchKeyEvent(e)
@@ -298,7 +340,7 @@ class MainActivity : Activity() {
 
     override fun onStop() { super.onStop(); player.pause() }
     override fun onStart() { super.onStart(); if (playing != null) { player.prepare(); player.play() } }
-    override fun onDestroy() { super.onDestroy(); player.release() }
+    override fun onDestroy() { super.onDestroy(); ui.removeCallbacksAndMessages(null); health.release(); player.release() }
 
     // ---- adapters ----
     class Row(v: View) : RecyclerView.ViewHolder(v) {

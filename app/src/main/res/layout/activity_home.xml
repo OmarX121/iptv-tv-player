@@ -16,6 +16,7 @@
                 android:layout_marginTop="2dp" android:textSize="15sp" android:textColor="@color/goldLight" />
         </LinearLayout>
         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <Button android:id="@+id/remote" style="@style/Chip" android:drawableStart="@drawable/ic_phone" android:text="ريموت الجوال" />
         <Button android:id="@+id/search" style="@style/Chip" android:drawableStart="@drawable/ic_search" android:text="بحث" />
         <Button android:id="@+id/favs" style="@style/Chip" android:drawableStart="@drawable/ic_fav" android:text="المفضلة" />
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical"
@@ -32,7 +33,7 @@
         <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.05"
             android:layout_marginEnd="16dp" android:orientation="vertical" android:clipChildren="false">
             
-    <FrameLayout android:id="@+id/tileLive" android:layout_width="match_parent" android:layout_height="match_parent"
+    <FrameLayout android:id="@+id/tileLive" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.35"
          android:background="@drawable/tile_hero_bg" android:focusable="true" android:clickable="true">
         <TextView style="@style/Badge" android:layout_gravity="top|start" android:layout_margin="16dp" android:text="● LIVE" android:background="@drawable/live_badge" android:textColor="#FFFFFF" />
         <LinearLayout android:duplicateParentState="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center"
@@ -40,6 +41,18 @@
             <ImageView style="@style/TileIcon" android:tint="@color/btn_text" android:layout_width="84dp" android:layout_height="84dp" android:padding="18dp" android:src="@drawable/ic_live" />
             <TextView style="@style/TileText" android:textColor="@color/btn_text" android:duplicateParentState="true" android:textSize="32sp" android:text="البث المباشر" />
             <TextView android:id="@+id/tileLiveSub" style="@style/TileSub" android:textColor="@color/btn_text" android:duplicateParentState="true" android:text="القنوات المباشرة والباقات" />
+        </LinearLayout>
+    </FrameLayout>
+    <FrameLayout android:id="@+id/tileTonight" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="16dp" android:background="@drawable/tile_bg" android:focusable="true" android:clickable="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal"
+            android:gravity="center_vertical" android:paddingStart="22dp" android:paddingEnd="22dp">
+            <ImageView style="@style/TileIcon" android:src="@drawable/ic_spark" />
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:orientation="vertical" android:layout_marginStart="16dp">
+                <TextView style="@style/TileText" android:layout_marginTop="0dp" android:text="وش أشوف الليلة؟" />
+                <TextView android:id="@+id/tileTonightSub" style="@style/TileSub" android:text="اقتراح على ذوقك" />
+            </LinearLayout>
         </LinearLayout>
     </FrameLayout>
         </LinearLayout>

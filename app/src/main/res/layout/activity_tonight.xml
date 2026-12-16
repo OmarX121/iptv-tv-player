@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg">
+    <ImageView android:id="@+id/backdrop" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:alpha="0.32" />
+    <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/fade" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:paddingStart="40dp" android:paddingEnd="40dp" android:paddingTop="26dp">
+        <include layout="@layout/part_topbar" />
+
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="18dp">
+            <Button android:id="@+id/kAll" style="@style/Chip" android:text="الكل" />
+            <Button android:id="@+id/kMovies" style="@style/Chip" android:drawableStart="@drawable/ic_movie" android:text="فيلم" />
+            <Button android:id="@+id/kSeries" style="@style/Chip" android:drawableStart="@drawable/ic_series" android:text="مسلسل" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/card" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="30dp" android:visibility="invisible">
+            <com.iptv.tv.RatioImageView android:id="@+id/poster" android:layout_width="280dp"
+                android:layout_height="wrap_content" android:scaleType="centerCrop" android:background="@drawable/poster_ph" />
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:orientation="vertical" android:layout_marginStart="40dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_spark" android:drawableTint="@color/gold" android:drawablePadding="10dp"
+                    android:gravity="center_vertical" android:text="اقتراح OR لك الليلة" android:textSize="17sp" android:textColor="@color/gold" />
+                <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:textSize="44sp" android:textStyle="bold" android:textColor="@color/ink"
+                    android:maxLines="2" android:ellipsize="end" />
+                <TextView android:id="@+id/reason" style="@style/Badge" android:layout_marginTop="10dp"
+                    android:background="@drawable/rating_bg" android:textSize="16sp" android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:paddingTop="5dp" android:paddingBottom="5dp" android:textColor="@color/gold" />
+                <TextView android:id="@+id/meta" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:textSize="18sp" android:textColor="@color/dim" />
+                <TextView android:id="@+id/plot" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:textSize="18sp" android:textColor="@color/ink"
+                    android:maxLines="4" android:ellipsize="end" android:lineSpacingMultiplier="1.2" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="24dp">
+                    <Button android:id="@+id/play" style="@style/ActionBtn" android:drawableStart="@drawable/ic_play" android:drawablePadding="8dp" android:drawableTint="@color/btn_text" android:text="شغّل الآن" />
+                    <Button android:id="@+id/details" style="@style/ActionBtn" android:drawableStart="@drawable/ic_info" android:drawablePadding="8dp" android:drawableTint="@color/btn_text" android:text="التفاصيل" />
+                    <Button android:id="@+id/another" style="@style/ActionBtn" android:drawableStart="@drawable/ic_shuffle" android:drawablePadding="8dp" android:drawableTint="@color/btn_text" android:text="اقتراح ثاني" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView android:id="@+id/msg" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center" android:gravity="center" android:textSize="22sp" android:textColor="@color/dim" />
+</FrameLayout>

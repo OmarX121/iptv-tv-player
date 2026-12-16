@@ -24,12 +24,17 @@ class HomeActivity : Activity() {
         setContentView(R.layout.activity_home)
 
         mapOf(
-            R.id.tileLive to 1.03f, R.id.tileMovies to 1.04f, R.id.tileSeries to 1.04f,
+            R.id.tileLive to 1.03f, R.id.tileTonight to 1.04f, R.id.tileMovies to 1.04f, R.id.tileSeries to 1.04f,
             R.id.tileCont to 1.06f, R.id.tileFav to 1.06f, R.id.tileSettings to 1.06f, R.id.tileUpdate to 1.06f,
         ).forEach { (id, s) -> findViewById<View>(id).zoomOnFocus(s) }
 
         findViewById<View>(R.id.tileLive).setOnClickListener { startActivity(Intent(this, MainActivity::class.java)) }
         findViewById<View>(R.id.tileMovies).setOnClickListener { openCatalog(false) }
+        findViewById<View>(R.id.tileTonight).setOnClickListener {
+            if (!xtream()) Toast.makeText(this, "الاقتراحات تحتاج بيانات Xtream", Toast.LENGTH_LONG).show()
+            else startActivity(Intent(this, TonightActivity::class.java))
+        }
+        findViewById<View>(R.id.remote).setOnClickListener { startActivity(Intent(this, RemoteActivity::class.java)) }
         findViewById<View>(R.id.tileSeries).setOnClickListener { openCatalog(true) }
         findViewById<View>(R.id.tileCont).setOnClickListener { BrowseActivity.start(this, BrowseActivity.CONTINUE) }
         findViewById<View>(R.id.tileFav).setOnClickListener { BrowseActivity.start(this, BrowseActivity.FAVS) }

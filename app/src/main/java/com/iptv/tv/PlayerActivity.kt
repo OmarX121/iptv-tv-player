@@ -21,7 +21,7 @@ import androidx.media3.ui.PlayerView
  * Plays a movie or a series episode with seek controls, remembers the position,
  * and moves to the next episode when one ends.
  */
-class PlayerActivity : Activity() {
+class PlayerActivity : Activity(), QualityHost {
     /** One playable entry; a series passes its whole episode list so playback can continue. */
     data class Entry(val key: String, val url: String, val title: String, val subtitle: String, val poster: String,
                      val kind: String, val itemId: String) : java.io.Serializable
@@ -42,6 +42,7 @@ class PlayerActivity : Activity() {
     private var list: List<Entry> = emptyList()
     private var index = 0
     private var retries = 0
+    private lateinit var health: StreamHealth
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,12 +54,16 @@ class PlayerActivity : Activity() {
         title = findViewById(R.id.title)
         status = findViewById(R.id.status)
 
-        val http = OkHttpDataSource.Factory(Net.client(this)).setUserAgent(USER_AGENT)
+        health = StreamHealth(this, findViewById(R.id.qPanel))
+        health.onStuck = { switchServer() }
+        health.onServerBad = { switchServer() }
+        val http = OkHttpDataSource.Factory(Net.client(this)).setUserAgent(USER_AGENT).setTransferListener(health)
         player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(this).setDataSourceFactory(http))
             .setSeekBackIncrementMs(10_000).setSeekForwardIncrementMs(30_000)
             .build()
         view.player = player
+        health.attach(player)
         view.setShowNextButton(list.size > 1)
         view.setShowPreviousButton(list.size > 1)
         player.addListener(object : Player.Listener {
@@ -78,13 +83,16 @@ class PlayerActivity : Activity() {
                 index = player.currentMediaItemIndex
                 showTitle()
                 retries = 0
+                health.reset()
             }
             override fun onPlayerError(error: PlaybackException) {
-                if (retries < 2) {
-                    retries++
-                    showStatus("إعادة الاتصال…")
-                    ui.postDelayed({ player.prepare(); player.play() }, 1500)
-                } else showStatus("تعذّر التشغيل (${error.errorCodeName})")
+                retries++
+                when {
+                    retries == 1 -> retry()
+                    retries == 2 && switchServer() -> {}
+                    retries <= 3 -> retry()
+                    else -> showStatus("تعذّر التشغيل (${error.errorCodeName})")
+                }
             }
         })
         load()
@@ -93,12 +101,34 @@ class PlayerActivity : Activity() {
 
     private fun load() {
         val pos = Resume.position(this, list[index].key)
-        player.setMediaItems(list.map { MediaItem.Builder().setUri(it.url).setMediaId(it.key).build() }, index, pos)
+        player.setMediaItems(items(), index, pos)
         player.prepare()
         player.playWhenReady = true
         showTitle()
         if (pos > 0) showStatus("متابعة من ${fmt(pos)}", 3000)
     }
+
+    private fun items() = list.map { MediaItem.Builder().setUri(Servers.route(this, it.url)).setMediaId(it.key).build() }
+
+    private fun retry() {
+        showStatus("إعادة الاتصال…")
+        ui.postDelayed({ player.prepare(); player.play() }, 1200)
+    }
+
+    /** Continues the same episode at the same moment from the other server; false when there is no backup. */
+    private fun switchServer(): Boolean {
+        val cur = player.currentMediaItem?.localConfiguration?.uri?.toString() ?: return false
+        Servers.failover(this, cur) ?: return false
+        val at = player.currentPosition
+        player.setMediaItems(items(), player.currentMediaItemIndex, at)
+        player.prepare()
+        player.playWhenReady = true
+        health.reset()
+        showStatus("تحوّلنا للسيرفر ${Servers.label(this)} ✓", 3000)
+        return true
+    }
+
+    override fun toggleQuality() { view.hideController(); health.toggle() }
 
     private fun showTitle() {
         val e = list[index]
@@ -142,6 +172,8 @@ class PlayerActivity : Activity() {
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> { player.seekBack(); view.showController(); return true }
                 KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { player.seekForward(); view.showController(); return true }
                 KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_CHANNEL_UP -> if (player.hasNextMediaItem()) { next(); return true }
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_INFO -> { health.toggle(); return true }
+                KeyEvent.KEYCODE_BACK -> if (health.isOpen()) { health.hide(); return true }
             }
         }
         return super.dispatchKeyEvent(e)
@@ -153,6 +185,6 @@ class PlayerActivity : Activity() {
     override fun onDestroy() {
         super.onDestroy()
         ui.removeCallbacksAndMessages(null)
-        if (::player.isInitialized) player.release()
+        if (::player.isInitialized) { health.release(); player.release() }
     }
 }
