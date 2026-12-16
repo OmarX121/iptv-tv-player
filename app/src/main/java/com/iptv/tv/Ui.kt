@@ -29,6 +29,32 @@ object Catalog {
     val cats = HashMap<Boolean, List<Category>>()
     /** IMDb standing of the titles, by item id. */
     val rated = HashMap<Boolean, Map<String, Rated>>()
+
+    private val itemLocks = mapOf(false to Any(), true to Any())
+    private val ratedLocks = mapOf(false to Any(), true to Any())
+
+    /** Movies or series with their sections, loaded once for all screens; null without an Xtream account. */
+    fun ensure(ctx: Context, series: Boolean, progress: (Int) -> Unit = {}): List<Item>? = synchronized(itemLocks.getValue(series)) {
+        items[series]?.let { return it }
+        val c = Xtream.creds(ctx) ?: return null
+        val cs = Xtream.categories(ctx, c, if (series) "get_series_categories" else "get_vod_categories")
+        val its = Xtream.items(ctx, c, series, progress)
+        cats[series] = cs
+        items[series] = its
+        its
+    }
+
+    /** IMDb ratings matched to the catalog (empty when the list could not be had). */
+    fun ensureRated(ctx: Context, series: Boolean): Map<String, Rated> = synchronized(ratedLocks.getValue(series)) {
+        rated[series]?.let { return it }
+        val its = ensure(ctx, series) ?: return emptyMap()
+        Ratings.rate(ctx, its, series).also { if (it.isNotEmpty()) rated[series] = it }
+    }
+
+    /** Gets movies, series and their ratings ready in the background while the viewer is on the home screen. */
+    fun prefetch(ctx: Context) = kotlin.concurrent.thread(isDaemon = true, priority = Thread.MIN_PRIORITY) {
+        for (s in listOf(false, true)) runCatching { ensureRated(ctx.applicationContext, s) }
+    }
 }
 
 /** Fills the shared top bar (back, icon, title, clock). */

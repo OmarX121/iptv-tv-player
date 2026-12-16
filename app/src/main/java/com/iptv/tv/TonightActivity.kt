@@ -52,16 +52,10 @@ class TonightActivity : Activity() {
         if (c == null) { msg.text = "الاقتراحات تحتاج اشتراك Xtream (أفلام ومسلسلات)"; return }
         msg.text = "OR يدوّر لك على شي يناسبك…"
         thread {
-            for (s in listOf(false, true)) {
-                if (Catalog.items[s] == null) runCatching { Catalog.items[s] = Xtream.items(this, c, s) }
-                if (Catalog.cats[s] == null) runCatching {
-                    Catalog.cats[s] = Xtream.categories(this, c, if (s) "get_series_categories" else "get_vod_categories")
-                }
-            }
+            for (s in listOf(false, true)) runCatching { Catalog.ensure(this, s) }
             // IMDb gives genres the movie lists lack, and a fairer rating
             fun enrich(list: List<Item>, s: Boolean): List<Item> {
-                val r = Catalog.rated[s] ?: runCatching { Ratings.rate(this, list, s) }.getOrDefault(emptyMap())
-                    .also { if (it.isNotEmpty()) Catalog.rated[s] = it }
+                val r = runCatching { Catalog.ensureRated(this, s) }.getOrDefault(emptyMap())
                 if (r.isEmpty()) return list
                 return list.map { i ->
                     val x = r[i.id] ?: return@map i

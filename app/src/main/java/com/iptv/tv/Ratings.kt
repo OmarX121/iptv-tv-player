@@ -46,13 +46,16 @@ object Ratings {
     class Table(val movies: Map<String, List<Rated>>, val series: Map<String, List<Rated>>)
 
     @Volatile private var table: Table? = null
-    fun reset() { table = null }
+    /** Why the list could not be had, for the screen to say. */
+    @Volatile var lastError: String? = null
+    fun reset() { table = null; lastError = null }
 
     /** The list: from memory, the saved copy, or downloaded when the copy is old. Null when there is none yet. */
     fun table(ctx: Context): Table? {
         table?.let { return it }
         val f = File(ctx.filesDir, "imdb.json.gz")
         if (!f.exists() || System.currentTimeMillis() - f.lastModified() > MAX_AGE) runCatching {
+            lastError = null
             (if (url == URL) Updater.open(ctx, "imdb.json.gz") else Net.client(ctx).newCall(Request.Builder().url(url).build()).execute()).use { r ->
                 if (!r.isSuccessful) throw Exception("HTTP ${r.code}")
                 val tmp = File(ctx.filesDir, "imdb.tmp")
@@ -60,7 +63,7 @@ object Ratings {
                 parse(GZIPInputStream(tmp.inputStream()))   // only keep a copy that reads
                 tmp.renameTo(f)
             }
-        }
+        }.onFailure { lastError = it.message ?: it.javaClass.simpleName }
         if (!f.exists()) return null
         return runCatching { parse(GZIPInputStream(f.inputStream())) }.getOrNull()?.also { table = it }
     }

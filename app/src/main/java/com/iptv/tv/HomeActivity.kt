@@ -25,7 +25,7 @@ class HomeActivity : Activity() {
 
         mapOf(
             R.id.tileLive to 1.03f, R.id.tileTonight to 1.04f, R.id.tileMovies to 1.04f, R.id.tileSeries to 1.04f,
-            R.id.tileCont to 1.06f, R.id.tileFav to 1.06f, R.id.tileSettings to 1.06f, R.id.tileUpdate to 1.06f,
+            R.id.tileCont to 1.06f, R.id.tileTop to 1.04f, R.id.tileSettings to 1.06f,
         ).forEach { (id, s) -> findViewById<View>(id).zoomOnFocus(s) }
 
         findViewById<View>(R.id.tileLive).setOnClickListener { startActivity(Intent(this, MainActivity::class.java)) }
@@ -37,14 +37,17 @@ class HomeActivity : Activity() {
         findViewById<View>(R.id.remote).setOnClickListener { startActivity(Intent(this, RemoteActivity::class.java)) }
         findViewById<View>(R.id.tileSeries).setOnClickListener { openCatalog(true) }
         findViewById<View>(R.id.tileCont).setOnClickListener { BrowseActivity.start(this, BrowseActivity.CONTINUE) }
-        findViewById<View>(R.id.tileFav).setOnClickListener { BrowseActivity.start(this, BrowseActivity.FAVS) }
         findViewById<View>(R.id.favs).setOnClickListener { BrowseActivity.start(this, BrowseActivity.FAVS) }
         findViewById<View>(R.id.search).setOnClickListener { BrowseActivity.start(this, BrowseActivity.SEARCH) }
         findViewById<View>(R.id.tileSettings).setOnClickListener {
             startActivityForResult(Intent(this, SetupActivity::class.java), 1)
         }
-        findViewById<View>(R.id.tileUpdate).setOnClickListener { Updater.check(this, manual = true) }
-        findViewById<TextView>(R.id.tileUpdateSub).text = "الإصدار ${BuildConfig.VERSION_NAME}"
+        findViewById<View>(R.id.update).setOnClickListener { Updater.check(this, manual = true) }
+        findViewById<TextView>(R.id.update).text = "تحديث ${BuildConfig.VERSION_NAME}"
+        findViewById<View>(R.id.tileTop).setOnClickListener {
+            if (!xtream()) Toast.makeText(this, "تحتاج بيانات Xtream", Toast.LENGTH_LONG).show()
+            else BrowseActivity.start(this, BrowseActivity.TOP)
+        }
 
         App.lastCrash(this)?.let { Toast.makeText(this, "حدث خطأ في المرة السابقة:\n$it", Toast.LENGTH_LONG).show() }
         findViewById<View>(R.id.tileLive).requestFocus()
@@ -68,9 +71,6 @@ class HomeActivity : Activity() {
         super.onResume()
         val n = Resume.continueList(this).size
         findViewById<TextView>(R.id.tileContSub).text = if (n > 0) "$n بانتظارك" else "أكمل من حيث توقفت"
-        val f = listOf("favs", CatalogActivity.favKey(false), CatalogActivity.favKey(true))
-            .sumOf { prefs.getStringSet(it, emptySet())!!.size }
-        findViewById<TextView>(R.id.tileFavSub).text = if (f > 0) "$f عنصر" else "قنواتك وأفلامك"
         ui.post(clock)
     }
 
@@ -120,6 +120,7 @@ class HomeActivity : Activity() {
                 if (isFinishing || isDestroyed) return@post
                 res.onSuccess { (s, a) ->
                     prefs.edit().putString("activeServer", s).apply()
+                    Catalog.prefetch(this)   // movies, series and their IMDb ratings, ready before they are opened
                     val st = when (a.status.lowercase()) {
                         "active" -> "● الاشتراك فعّال"; "expired" -> "✕ الاشتراك منتهي"
                         "banned" -> "✕ الحساب محظور"; "disabled" -> "✕ الحساب موقوف"
@@ -127,8 +128,10 @@ class HomeActivity : Activity() {
                     }
                     val exp = a.expires?.let { "حتى ${SimpleDateFormat("dd/MM/yyyy", Locale.US).format(Date(it))}" }
                         ?: if (a.status.equals("active", true)) "غير محدود" else null
-                    val con = if (a.maxConnections.isNotBlank()) "الأجهزة ${a.activeConnections.ifBlank { "0" }}/${a.maxConnections}" else null
-                    acc.text = listOfNotNull(st, exp, con).joinToString("  ·  ")
+                    val con = if (a.maxConnections.isNotBlank()) "${a.activeConnections.ifBlank { "0" }}/${a.maxConnections} أجهزة" else null
+                    // two short lines: state and devices, then the end date
+                    // shown in the settings tile: "● فعّال · 0/1 أجهزة" then the end date
+                    acc.text = listOfNotNull(st.replace("الاشتراك ", ""), con).joinToString(" · ") + (exp?.let { "\n$it" } ?: "")
                 }.onFailure { acc.text = "تعذّر الاتصال بالسيرفر" }
             }
         }

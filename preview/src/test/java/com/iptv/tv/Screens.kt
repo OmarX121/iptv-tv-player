@@ -40,11 +40,11 @@ class Screens {
 
     @Test fun home() {
         val v = paparazzi.inflate<View>(R.layout.activity_home)
-        v.f<TextView>(R.id.account).text = "● الاشتراك فعّال  ·  حتى 16/01/2027  ·  الأجهزة 1/2"
+        v.f<TextView>(R.id.account).text = "● فعّال · 1/2 أجهزة\nحتى 16/01/2027"
         v.f<TextView>(R.id.clock).text = "21:40"
         v.f<TextView>(R.id.date).text = "الأربعاء 16 ديسمبر"
         v.f<TextView>(R.id.tileContSub).text = "3 بانتظارك"
-        v.f<TextView>(R.id.tileUpdateSub).text = "الإصدار 3.2"
+        v.f<TextView>(R.id.update).text = "تحديث 3.4"
         v.f<View>(R.id.tileLive).apply { isFocusableInTouchMode = true; requestFocus() }
         paparazzi.snapshot(v, "home_live_focused")
         v.f<View>(R.id.tileMovies).apply { isFocusableInTouchMode = true; requestFocus(); scaleX = 1.04f; scaleY = 1.04f }

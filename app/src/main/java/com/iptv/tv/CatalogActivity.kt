@@ -92,19 +92,14 @@ class CatalogActivity : Activity() {
     private fun load() {
         val cached = Catalog.items[series]
         if (cached != null) { items = cached; cats = Catalog.cats[series] ?: emptyList(); ready(); return }
-        val c = Xtream.creds(this) ?: run { msg.text = "الأفلام والمسلسلات تحتاج اشتراك Xtream"; return }
+        if (Xtream.creds(this) == null) { msg.text = "الأفلام والمسلسلات تحتاج اشتراك Xtream"; return }
         msg.text = "جارٍ التحميل…"
         thread {
-            val r = runCatching {
-                val cs = Xtream.categories(this, c, if (series) "get_series_categories" else "get_vod_categories")
-                val its = Xtream.items(this, c, series) { n -> ui.post { msg.text = "جارٍ التحميل… $n" } }
-                cs to its
-            }
+            val r = runCatching { Catalog.ensure(this, series) { n -> ui.post { msg.text = "جارٍ التحميل… $n" } }!! }
             ui.post {
                 if (isFinishing || isDestroyed) return@post
-                r.onSuccess { (cs, its) ->
-                    Catalog.items[series] = its; Catalog.cats[series] = cs
-                    items = its; cats = cs; ready()
+                r.onSuccess { its ->
+                    items = its; cats = Catalog.cats[series] ?: emptyList(); ready()
                 }.onFailure { msg.text = "تعذّر التحميل: ${it.message}" }
             }
         }
@@ -126,12 +121,10 @@ class CatalogActivity : Activity() {
     /** Matches the catalog with IMDb, then adds the "worth watching" sections. */
     private fun loadRatings() {
         Catalog.rated[series]?.let { rated = it; addTopSections(); return }
-        val its = items
         thread {
-            val r = runCatching { Ratings.rate(this, its, series) }.getOrDefault(emptyMap())
+            val r = runCatching { Catalog.ensureRated(this, series) }.getOrDefault(emptyMap())
             ui.post {
                 if (isFinishing || isDestroyed || r.isEmpty()) return@post
-                Catalog.rated[series] = r
                 rated = r
                 addTopSections()
                 grid.adapter?.notifyDataSetChanged()

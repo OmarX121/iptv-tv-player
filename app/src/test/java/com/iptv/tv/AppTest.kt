@@ -347,4 +347,30 @@ class AppTest {
         grid.measure(0, 0); grid.layout(0, 0, 1200, 800)
         assertEquals("IMDb 8.1", grid.findViewHolderForAdapterPosition(0)!!.itemView.findViewById<android.widget.TextView>(R.id.badge).text.toString())
     }
+
+    @Test fun homeOpensWorthWatching() {
+        ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).edit().putString("activeServer", server.url("/").toString().trimEnd('/')).commit()
+        val home = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
+        idle(); idle()
+        // the home screen got movies, series and ratings ready in the background
+        assertTrue(Catalog.rated[false] != null && Catalog.rated[true] != null)
+        home.findViewById<android.view.View>(R.id.tileTop).performClick()
+        val i = shadowOf(home).nextStartedActivity
+        assertEquals(BrowseActivity.TOP, i.getStringExtra("mode"))
+        val top = Robolectric.buildActivity(BrowseActivity::class.java, i).setup().get()
+        idle()
+        val grid = top.findViewById<RecyclerView>(R.id.grid)
+        assertEquals(2, grid.adapter!!.itemCount)          // the matched movie and series, strongest first
+        grid.measure(0, 0); grid.layout(0, 0, 1200, 800)
+        assertEquals("IMDb 8.6", grid.findViewHolderForAdapterPosition(0)!!.itemView.findViewById<android.widget.TextView>(R.id.badge).text.toString())
+        val chips = top.findViewById<android.widget.LinearLayout>(R.id.filters)
+        chips.getChildAt(1).performClick()                // movies only
+        assertEquals(1, grid.adapter!!.itemCount)
+        // no list: the screen says why
+        Catalog.rated.clear(); Ratings.reset(); java.io.File(ctx.filesDir, "imdb.json.gz").delete()
+        Ratings.url = "http://127.0.0.1:1/imdb.json.gz"
+        val bad = Robolectric.buildActivity(BrowseActivity::class.java, i).setup().get()
+        idle()
+        assertTrue(bad.findViewById<android.widget.TextView>(R.id.msg).text.contains("تعذّر تحميل تقييمات IMDb"))
+    }
 }

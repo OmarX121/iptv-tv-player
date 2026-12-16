@@ -8,6 +8,11 @@
         android:drawableStart="@drawable/ic_search" android:drawablePadding="10dp" android:drawableTint="@color/dim"
         android:hint="ابحث في القنوات والأفلام والمسلسلات…" android:inputType="text" android:imeOptions="actionSearch"
         android:textDirection="locale" />
+    <HorizontalScrollView android:id="@+id/filtersBox" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="14dp" android:scrollbars="none" android:visibility="gone" android:clipToPadding="false">
+        <LinearLayout android:id="@+id/filters" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:paddingTop="4dp" android:paddingBottom="4dp" />
+    </HorizontalScrollView>
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp">
         <androidx.recyclerview.widget.RecyclerView android:id="@+id/grid"
             android:layout_width="match_parent" android:layout_height="match_parent"
