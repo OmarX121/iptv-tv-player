@@ -7,10 +7,10 @@ android {
     compileSdk = 35
     defaultConfig {
         applicationId = "com.iptv.tv"
-        minSdk = 21
+        minSdk = 24
         targetSdk = 35
-        versionCode = 5
-        versionName = "2.0"
+        versionCode = 6
+        versionName = "3.0"
     }
     buildFeatures { buildConfig = true }
     signingConfigs {

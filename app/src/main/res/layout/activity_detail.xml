@@ -2,14 +2,15 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg">
     <ImageView android:id="@+id/backdrop" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="centerCrop" android:alpha="0.28" />
+        android:scaleType="centerCrop" android:alpha="0.35" />
     <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/fade" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
         android:orientation="horizontal" android:padding="40dp">
         <com.iptv.tv.RatioImageView android:id="@+id/poster" android:layout_width="240dp"
-            android:layout_height="wrap_content" android:scaleType="centerCrop" android:background="#1E242B" />
+            android:layout_height="wrap_content" android:scaleType="centerCrop" android:background="@drawable/poster_ph" />
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
             android:orientation="vertical" android:layout_marginStart="36dp">
+            <ImageView android:layout_width="64dp" android:layout_height="40dp" android:src="@drawable/logo_or" android:layout_marginBottom="6dp" />
             <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:textSize="34sp" android:textStyle="bold" android:textColor="@color/ink" android:maxLines="2" android:ellipsize="end" />
             <TextView android:id="@+id/meta" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -22,9 +23,9 @@
                 android:maxLines="2" android:ellipsize="end" />
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:orientation="horizontal" android:layout_marginTop="20dp">
-                <Button android:id="@+id/play" style="@style/ActionBtn" android:text="▶  تشغيل" />
-                <Button android:id="@+id/resume" style="@style/ActionBtn" android:visibility="gone" />
-                <Button android:id="@+id/fav" style="@style/ActionBtn" />
+                <Button android:id="@+id/play" style="@style/ActionBtn" android:drawableStart="@drawable/ic_play" android:drawablePadding="8dp" android:drawableTint="@color/btn_text" android:text="تشغيل" />
+                <Button android:id="@+id/resume" style="@style/ActionBtn" android:drawableStart="@drawable/ic_history" android:drawablePadding="8dp" android:drawableTint="@color/btn_text" android:visibility="gone" />
+                <Button android:id="@+id/fav" style="@style/ActionBtn" android:drawableStart="@drawable/ic_fav" android:drawablePadding="8dp" android:drawableTint="@color/btn_text" />
             </LinearLayout>
             <androidx.recyclerview.widget.RecyclerView android:id="@+id/seasons"
                 android:layout_width="match_parent" android:layout_height="wrap_content"

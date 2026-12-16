@@ -221,6 +221,12 @@ object Playlist {
         }
     }
 
+    /** The last channel list saved on the device, without touching the network. */
+    fun cached(ctx: Context): List<Channel> {
+        val f = File(ctx.filesDir, "playlist.m3u")
+        return if (f.exists()) f.bufferedReader().use { parse(it) } else emptyList()
+    }
+
     // ---------- M3U parsing (streaming) ----------
 
     fun parse(text: String): List<Channel> = parse(text.reader())

@@ -6,50 +6,40 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import coil.load
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.concurrent.thread
 
-/** Start screen: live, movies and series, the account's state, and what to continue watching. */
+/** OR home: live, movies, series, and shortcuts, with the account state and the time. */
 class HomeActivity : Activity() {
     private val ui = Handler(Looper.getMainLooper())
-    private var cont: List<Watched> = emptyList()
     private val prefs by lazy { getSharedPreferences("cfg", Context.MODE_PRIVATE) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
 
-        listOf(R.id.tileLive, R.id.tileMovies, R.id.tileSeries).forEach { id ->
-            findViewById<View>(id).apply {
-                alpha = 0.8f
-                setOnFocusChangeListener { v, has ->
-                    v.animate().scaleX(if (has) 1.05f else 1f).scaleY(if (has) 1.05f else 1f)
-                        .alpha(if (has) 1f else 0.8f).setDuration(140).start()
-                }
-            }
-        }
+        mapOf(
+            R.id.tileLive to 1.03f, R.id.tileMovies to 1.04f, R.id.tileSeries to 1.04f,
+            R.id.tileCont to 1.06f, R.id.tileFav to 1.06f, R.id.tileSettings to 1.06f, R.id.tileUpdate to 1.06f,
+        ).forEach { (id, s) -> findViewById<View>(id).zoomOnFocus(s) }
+
         findViewById<View>(R.id.tileLive).setOnClickListener { startActivity(Intent(this, MainActivity::class.java)) }
         findViewById<View>(R.id.tileMovies).setOnClickListener { openCatalog(false) }
         findViewById<View>(R.id.tileSeries).setOnClickListener { openCatalog(true) }
-        findViewById<View>(R.id.settings).setOnClickListener {
+        findViewById<View>(R.id.tileCont).setOnClickListener { BrowseActivity.start(this, BrowseActivity.CONTINUE) }
+        findViewById<View>(R.id.tileFav).setOnClickListener { BrowseActivity.start(this, BrowseActivity.FAVS) }
+        findViewById<View>(R.id.favs).setOnClickListener { BrowseActivity.start(this, BrowseActivity.FAVS) }
+        findViewById<View>(R.id.search).setOnClickListener { BrowseActivity.start(this, BrowseActivity.SEARCH) }
+        findViewById<View>(R.id.tileSettings).setOnClickListener {
             startActivityForResult(Intent(this, SetupActivity::class.java), 1)
         }
-        findViewById<View>(R.id.update).setOnClickListener { Updater.check(this, manual = true) }
-
-        val rv = findViewById<RecyclerView>(R.id.cont)
-        rv.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
-        rv.adapter = ContAdapter()
+        findViewById<View>(R.id.tileUpdate).setOnClickListener { Updater.check(this, manual = true) }
+        findViewById<TextView>(R.id.tileUpdateSub).text = "الإصدار ${BuildConfig.VERSION_NAME}"
 
         App.lastCrash(this)?.let { Toast.makeText(this, "حدث خطأ في المرة السابقة:\n$it", Toast.LENGTH_LONG).show() }
         findViewById<View>(R.id.tileLive).requestFocus()
@@ -71,9 +61,11 @@ class HomeActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        cont = Resume.continueList(this)
-        findViewById<View>(R.id.contTitle).visibility = if (cont.isEmpty()) View.GONE else View.VISIBLE
-        findViewById<RecyclerView>(R.id.cont).let { it.visibility = if (cont.isEmpty()) View.GONE else View.VISIBLE; it.adapter?.notifyDataSetChanged() }
+        val n = Resume.continueList(this).size
+        findViewById<TextView>(R.id.tileContSub).text = if (n > 0) "$n بانتظارك" else "أكمل من حيث توقفت"
+        val f = listOf("favs", CatalogActivity.favKey(false), CatalogActivity.favKey(true))
+            .sumOf { prefs.getStringSet(it, emptySet())!!.size }
+        findViewById<TextView>(R.id.tileFavSub).text = if (f > 0) "$f عنصر" else "قنواتك وأفلامك"
         ui.post(clock)
     }
 
@@ -81,7 +73,9 @@ class HomeActivity : Activity() {
 
     private val clock = object : Runnable {
         override fun run() {
-            findViewById<TextView>(R.id.clock).text = SimpleDateFormat("HH:mm", Locale.US).format(Date())
+            val now = Date()
+            findViewById<TextView>(R.id.clock).text = SimpleDateFormat("HH:mm", Locale.US).format(now)
+            findViewById<TextView>(R.id.date).text = SimpleDateFormat("EEEE d MMMM", Locale("ar")).format(now)
             ui.postDelayed(this, 20_000)
         }
     }
@@ -100,9 +94,12 @@ class HomeActivity : Activity() {
     private fun loadAccount() {
         val acc = findViewById<TextView>(R.id.account)
         val m = !xtream()
-        findViewById<TextView>(R.id.moviesSub).text = if (m) "تحتاج اشتراك Xtream" else ""
-        findViewById<TextView>(R.id.seriesSub).text = if (m) "تحتاج اشتراك Xtream" else ""
-        if (m) { acc.text = "قائمة M3U"; return }
+        if (m) {
+            acc.text = "قائمة M3U"
+            findViewById<TextView>(R.id.tileMoviesSub).text = "تحتاج اشتراك Xtream"
+            findViewById<TextView>(R.id.tileSeriesSub).text = "تحتاج اشتراك Xtream"
+            return
+        }
         acc.text = "جارٍ الاتصال بالسيرفر…"
         val u = prefs.getString("user", "").orEmpty().trim()
         val pw = prefs.getString("pass", "").orEmpty().trim()
@@ -119,39 +116,15 @@ class HomeActivity : Activity() {
                 res.onSuccess { (s, a) ->
                     prefs.edit().putString("activeServer", s).apply()
                     val st = when (a.status.lowercase()) {
-                        "active" -> "✓ الاشتراك فعّال"; "expired" -> "✗ الاشتراك منتهي"
-                        "banned" -> "✗ الحساب محظور"; "disabled" -> "✗ الحساب موقوف"
-                        "" -> "✗ بيانات الدخول غير صحيحة"; else -> a.status
+                        "active" -> "● الاشتراك فعّال"; "expired" -> "✕ الاشتراك منتهي"
+                        "banned" -> "✕ الحساب محظور"; "disabled" -> "✕ الحساب موقوف"
+                        "" -> "✕ بيانات الدخول غير صحيحة"; else -> a.status
                     }
-                    val exp = a.expires?.let { "ينتهي ${SimpleDateFormat("dd/MM/yyyy", Locale.US).format(Date(it))}" }
-                        ?: if (a.status.equals("active", true)) "بدون تاريخ انتهاء" else null
+                    val exp = a.expires?.let { "حتى ${SimpleDateFormat("dd/MM/yyyy", Locale.US).format(Date(it))}" }
+                        ?: if (a.status.equals("active", true)) "غير محدود" else null
                     val con = if (a.maxConnections.isNotBlank()) "الأجهزة ${a.activeConnections.ifBlank { "0" }}/${a.maxConnections}" else null
-                    acc.text = listOfNotNull(st, exp, con).joinToString("   ·   ")
-                }.onFailure { acc.text = "تعذّر الاتصال بالسيرفر: ${it.message}" }
-            }
-        }
-    }
-
-    inner class ContAdapter : RecyclerView.Adapter<CatalogActivity.Card>() {
-        override fun getItemCount() = cont.size
-        override fun onCreateViewHolder(p: ViewGroup, t: Int): CatalogActivity.Card {
-            val v = LayoutInflater.from(p.context).inflate(R.layout.item_poster, p, false)
-            v.layoutParams = v.layoutParams.apply { width = (140 * resources.displayMetrics.density).toInt() }
-            v.zoomOnFocus()
-            return CatalogActivity.Card(v)
-        }
-        override fun onBindViewHolder(h: CatalogActivity.Card, i: Int) {
-            val w = cont[i]
-            h.name.text = listOf(w.title, w.subtitle).filter { it.isNotBlank() }.joinToString("\n")
-            if (w.poster.isNotBlank()) h.img.load(w.poster) { crossfade(false) } else h.img.setImageDrawable(null)
-            h.badge.visibility = View.GONE
-            h.itemView.findViewById<ProgressBar>(R.id.prog).apply {
-                visibility = if (w.dur > 0) View.VISIBLE else View.GONE
-                if (w.dur > 0) progress = (w.pos * 1000 / w.dur).toInt().coerceIn(0, 1000)
-            }
-            h.itemView.setOnClickListener {
-                PlayerActivity.start(this@HomeActivity, listOf(PlayerActivity.Entry(w.key, w.url, w.title, w.subtitle,
-                    w.poster, w.kind, w.itemId)), 0)
+                    acc.text = listOfNotNull(st, exp, con).joinToString("  ·  ")
+                }.onFailure { acc.text = "تعذّر الاتصال بالسيرفر" }
             }
         }
     }

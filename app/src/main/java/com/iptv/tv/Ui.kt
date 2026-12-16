@@ -28,3 +28,22 @@ object Catalog {
     val items = HashMap<Boolean, List<Item>>()
     val cats = HashMap<Boolean, List<Category>>()
 }
+
+/** Fills the shared top bar (back, icon, title, clock). */
+fun android.app.Activity.topBar(title: String, icon: Int) {
+    findViewById<View>(R.id.back).setOnClickListener { finish() }
+    findViewById<ImageView>(R.id.topIcon).setImageResource(icon)
+    findViewById<android.widget.TextView>(R.id.heading).text = title
+    findViewById<android.widget.TextView>(R.id.clock).text =
+        java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date())
+}
+
+/** Loads a poster into a rounded image (the background shape gives the corners). */
+fun ImageView.poster(url: String?) {
+    clipToOutline = true
+    if (url.isNullOrBlank()) { setImageDrawable(null); return }
+    this.load(url)
+}
+
+private fun ImageView.load(url: String) = coil.Coil.imageLoader(context).enqueue(
+    coil.request.ImageRequest.Builder(context).data(url).target(this).crossfade(150).build())

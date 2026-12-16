@@ -1,16 +1,31 @@
 <resources>
-    <color name="bg">#0E1013</color>
-    <color name="panel">#E6161A1F</color>
-    <color name="accent">#FF4F00</color>
-    <color name="ink">#EEF1F4</color>
-    <color name="dim">#8A94A1</color>
+    <!-- OR palette: deep black, warm gold -->
+    <color name="bg">#0A0A0D</color>
+    <color name="surface">#15151B</color>
+    <color name="surface2">#1D1D26</color>
+    <color name="line">#2B2B36</color>
+    <color name="panel">#F00E0E13</color>
+    <color name="gold">#E9B949</color>
+    <color name="goldLight">#FFE3A1</color>
+    <color name="goldDeep">#B8862B</color>
+    <color name="accent">#E9B949</color>
+    <color name="ink">#F5F2EA</color>
+    <color name="dim">#9C98A3</color>
+
     <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:windowFullscreen">true</item>
-        <item name="colorAccent">@color/accent</item>
+        <item name="colorAccent">@color/gold</item>
         <item name="colorPrimary">@color/bg</item>
         <item name="android:textColor">@color/ink</item>
+        <item name="android:fontFamily">@font/tajawal</item>
+        <item name="fontFamily">@font/tajawal</item>
+        <item name="android:colorControlActivated">@color/gold</item>
     </style>
+    <style name="SplashTheme" parent="AppTheme">
+        <item name="android:windowBackground">@drawable/splash_bg</item>
+    </style>
+
     <style name="Field">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -19,10 +34,12 @@
         <item name="android:padding">14dp</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textColor">@color/ink</item>
-        <item name="android:textColorHint">#66EEF1F4</item>
+        <item name="android:textColorHint">#77F5F2EA</item>
         <item name="android:singleLine">true</item>
         <item name="android:textDirection">ltr</item>
     </style>
+
+    <!-- side-panel buttons in the live screen -->
     <style name="PanelBtn">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -33,55 +50,76 @@
         <item name="android:gravity">start|center_vertical</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
-        <item name="android:minHeight">52dp</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:textSize">17sp</item>
         <item name="android:textColor">@color/ink</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:focusable">true</item>
     </style>
+
+    <!-- pill buttons: gold when focused -->
     <style name="ActionBtn">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginEnd">12dp</item>
         <item name="android:background">@drawable/btn_bg</item>
-        <item name="android:paddingStart">28dp</item>
-        <item name="android:paddingEnd">28dp</item>
-        <item name="android:minHeight">54dp</item>
-        <item name="android:textSize">18sp</item>
-        <item name="android:textColor">@color/ink</item>
+        <item name="android:paddingStart">26dp</item>
+        <item name="android:paddingEnd">26dp</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/btn_text</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:focusable">true</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
-    <style name="Tile">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:layout_marginEnd">20dp</item>
-        <item name="android:orientation">vertical</item>
-        <item name="android:gravity">center</item>
-        <item name="android:focusable">true</item>
-        <item name="android:clickable">true</item>
-        <item name="android:background">@drawable/tile_bg</item>
-        <item name="android:padding">20dp</item>
+    <style name="Chip" parent="ActionBtn">
+        <item name="android:minHeight">42dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:layout_marginEnd">10dp</item>
+        <item name="android:background">@drawable/chip_bg</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:drawableTint">@color/btn_text</item>
     </style>
+
+    <!-- home tiles -->
     <style name="TileIcon">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textSize">54sp</item>
+        <item name="android:layout_width">64dp</item>
+        <item name="android:layout_height">64dp</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:background">@drawable/icon_box</item>
+        <item name="android:tint">@color/gold</item>
+        <item name="android:duplicateParentState">true</item>
     </style>
     <style name="TileText">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">10dp</item>
-        <item name="android:textSize">28sp</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:textSize">24sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColor">@color/ink</item>
     </style>
     <style name="TileSub">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">4dp</item>
-        <item name="android:textSize">15sp</item>
-        <item name="android:textColor">#E6FFFFFF</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/dim</item>
+        <item name="android:gravity">center</item>
+    </style>
+    <style name="Badge">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/badge_bg</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#14110A</item>
     </style>
 </resources>

@@ -15,7 +15,8 @@ import java.util.TimeZone
 data class Account(val status: String, val expires: Long?, val maxConnections: String, val activeConnections: String)
 data class Category(val id: String, val name: String)
 /** A movie or a series in a catalog grid. */
-data class Item(val id: String, val name: String, val poster: String, val rating: String, val category: String, val ext: String)
+data class Item(val id: String, val name: String, val poster: String, val rating: String, val category: String, val ext: String,
+                val year: String = "", val genre: String = "", val plot: String = "", val added: Long = 0)
 data class Episode(val id: String, val season: Int, val num: Int, val title: String, val ext: String,
                    val plot: String, val duration: String, val image: String)
 data class Details(val title: String, val plot: String, val year: String, val genre: String, val rating: String,
@@ -82,6 +83,7 @@ object Xtream {
                 j.beginArray()
                 while (j.hasNext()) {
                     var id = ""; var name = ""; var poster = ""; var rating = ""; var cat = ""; var ext = ""
+                    var year = ""; var genre = ""; var plot = ""; var added = 0L
                     j.beginObject()
                     while (j.hasNext()) when (j.nextName()) {
                         "stream_id", "series_id" -> id = str(j)
@@ -90,10 +92,15 @@ object Xtream {
                         "rating" -> rating = str(j)
                         "category_id" -> cat = str(j)
                         "container_extension" -> ext = str(j)
+                        "year", "releaseDate", "release_date" -> str(j).take(4).takeIf { it.length == 4 && it.all(Char::isDigit) }?.let { year = it }
+                        "genre" -> genre = str(j)
+                        "plot" -> plot = str(j)
+                        "added", "last_modified" -> str(j).toLongOrNull()?.let { if (it > added) added = it }
                         else -> j.skipValue()
                     }
                     j.endObject()
-                    if (id.isNotEmpty()) out.add(Item(id, name, poster, rating, cat, ext))
+                    if (year.isEmpty()) yearInName.find(name)?.let { year = it.groupValues[1] }
+                    if (id.isNotEmpty()) out.add(Item(id, name.trim(), poster, rating, cat, ext, year, genre, plot, added))
                     if (out.size % 2000 == 0) progress(out.size)
                 }
                 j.endArray()
@@ -101,6 +108,8 @@ object Xtream {
         }
         return out
     }
+
+    private val yearInName = Regex("""\((\d{4})\)""")
 
     fun movieDetails(ctx: Context, c: Creds, it: Item): Details {
         val o = JSONObject(text(ctx, "${c.api}&action=get_vod_info&vod_id=${it.id}"))

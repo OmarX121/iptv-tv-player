@@ -67,7 +67,6 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.btnSettings).setOnClickListener { openSetup() }
         findViewById<View>(R.id.btnReload).setOnClickListener { loadPlaylist() }
         findViewById<View>(R.id.btnUpdate).setOnClickListener { Updater.check(this, manual = true) }
-        findViewById<android.widget.Button>(R.id.btnUpdate).text = "⌂  الرئيسية"
         findViewById<View>(R.id.btnUpdate).setOnClickListener { finish() }
         findViewById<TextView>(R.id.hint).text = "ضغطة طويلة على قناة = مفضلة\nالإصدار ${BuildConfig.VERSION_NAME}"
         start()
@@ -132,7 +131,8 @@ class MainActivity : Activity() {
                     groups = listOf(ALL, FAV) + counts.keys
                     if (chs.isEmpty()) { showStatus("القائمة فارغة — اضغط زر القائمة للإعدادات", 0); return@post }
                     selectGroup(prefs.getString("group", ALL)!!.takeIf { it in groups } ?: ALL)
-                    val last = chs.firstOrNull { it.url == prefs.getString("last", null) }
+                    val want = intent.getStringExtra("play") ?: prefs.getString("last", null)
+                    val last = chs.firstOrNull { it.url == want }
                     if (last != null) { play(last, list.takeIf { last in it } ?: chs); hideOverlay() } else showOverlay()
                 }.onFailure {
                     showStatus(loadError(it), 0)

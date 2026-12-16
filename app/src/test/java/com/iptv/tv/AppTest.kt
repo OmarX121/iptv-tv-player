@@ -124,6 +124,18 @@ class AppTest {
         val live = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         idle()
         assertEquals(2, live.findViewById<RecyclerView>(R.id.channels).adapter!!.itemCount)
+        // splash, search, favorites, continue
+        Robolectric.buildActivity(SplashActivity::class.java).setup()
+        val search = Robolectric.buildActivity(BrowseActivity::class.java,
+            Intent(ctx, BrowseActivity::class.java).putExtra("mode", BrowseActivity.SEARCH)).setup().get()
+        idle()
+        search.findViewById<android.widget.EditText>(R.id.search).setText("فيلم")
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(600))
+        assertEquals(1, search.findViewById<RecyclerView>(R.id.grid).adapter!!.itemCount)
+        Robolectric.buildActivity(BrowseActivity::class.java,
+            Intent(ctx, BrowseActivity::class.java).putExtra("mode", BrowseActivity.FAVS)).setup()
+        Robolectric.buildActivity(BrowseActivity::class.java,
+            Intent(ctx, BrowseActivity::class.java).putExtra("mode", BrowseActivity.CONTINUE)).setup()
         // player
         PlayerActivity.start(live, listOf(PlayerActivity.Entry("ep:1", server.url("/a.mp4").toString(), "t", "s", "", "episode", "77")), 0)
         Robolectric.buildActivity(PlayerActivity::class.java, Intent(ctx, PlayerActivity::class.java)).setup().pause().stop().destroy()

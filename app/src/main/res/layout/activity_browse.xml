@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/screen_bg"
+    android:paddingStart="28dp" android:paddingEnd="28dp" android:paddingTop="20dp">
+    <include android:id="@+id/topbar" layout="@layout/part_topbar" />
+    <EditText android:id="@+id/search" style="@style/Field" android:layout_marginTop="14dp"
+        android:drawableStart="@drawable/ic_search" android:drawablePadding="10dp" android:drawableTint="@color/dim"
+        android:hint="ابحث في القنوات والأفلام والمسلسلات…" android:inputType="text" android:imeOptions="actionSearch"
+        android:textDirection="locale" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp">
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/grid"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:clipToPadding="false" android:clipChildren="false" android:paddingBottom="40dp" android:paddingTop="8dp" />
+        <TextView android:id="@+id/msg" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:textSize="19sp" android:textColor="@color/dim" android:gravity="center" />
+    </FrameLayout>
+</LinearLayout>

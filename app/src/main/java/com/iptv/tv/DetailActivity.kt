@@ -45,6 +45,7 @@ class DetailActivity : Activity() {
         series = intent.getBooleanExtra("series", false)
 
         findViewById<TextView>(R.id.title).text = item.name
+        findViewById<ImageView>(R.id.poster).clipToOutline = true
         if (item.poster.isNotBlank()) {
             findViewById<ImageView>(R.id.poster).load(item.poster)
             findViewById<ImageView>(R.id.backdrop).load(item.poster)
@@ -101,7 +102,7 @@ class DetailActivity : Activity() {
             ev.visibility = View.VISIBLE
             ev.layoutManager = LinearLayoutManager(this)
             ev.adapter = EpisodeAdapter()
-            findViewById<Button>(R.id.play).text = "▶  الحلقة الأولى"
+            findViewById<Button>(R.id.play).text = "الحلقة الأولى"
         }
         refreshResume()
     }
@@ -117,6 +118,7 @@ class DetailActivity : Activity() {
             item.poster, "episode", item.id)
     }
 
+
     /** The resume button: the movie's saved position, or the series' last unfinished (or next) episode. */
     private fun refreshResume() {
         val b = findViewById<Button>(R.id.resume)
@@ -124,7 +126,7 @@ class DetailActivity : Activity() {
         if (!series) {
             val pos = Resume.position(this, movieKey())
             b.visibility = if (pos > 0) View.VISIBLE else View.GONE
-            b.text = "⏵  متابعة (${fmt(pos)})"
+            b.text = "متابعة (${fmt(pos)})"
             return
         }
         if (d == null) { b.visibility = View.GONE; return }
@@ -136,7 +138,7 @@ class DetailActivity : Activity() {
         val target = if (unfinished) e else d.episodes.getOrNull(i + 1)
         if (target == null) { b.visibility = View.GONE; return }
         b.visibility = View.VISIBLE
-        b.text = if (unfinished) "⏵  متابعة م${e.season} ح${e.num}" else "⏭  التالية م${target.season} ح${target.num}"
+        b.text = if (unfinished) "متابعة م${e.season} ح${e.num}" else "التالية م${target.season} ح${target.num}"
         b.tag = d.episodes.indexOf(target)
     }
 
@@ -163,7 +165,7 @@ class DetailActivity : Activity() {
         updateFav()
     }
     private fun updateFav() {
-        findViewById<Button>(R.id.fav).text = if (isFav()) "★  في المفضلة" else "☆  أضف للمفضلة"
+        findViewById<Button>(R.id.fav).text = if (isFav()) "في المفضلة ✓" else "أضف للمفضلة"
     }
 
     private fun fmt(ms: Long): String {

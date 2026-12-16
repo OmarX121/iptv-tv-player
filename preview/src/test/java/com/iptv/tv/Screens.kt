@@ -1,0 +1,173 @@
+package com.iptv.tv
+
+import android.graphics.drawable.GradientDrawable
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import app.cash.paparazzi.DeviceConfig
+import app.cash.paparazzi.Paparazzi
+import com.android.resources.Density
+import com.android.resources.ScreenOrientation
+import org.junit.Rule
+import org.junit.Test
+
+/** Renders the OR screens at 1080p TV size, in Arabic (right to left), with sample content. */
+class Screens {
+    @get:Rule
+    val paparazzi = Paparazzi(
+        deviceConfig = DeviceConfig(
+            screenHeight = 1080, screenWidth = 1920, xdpi = 320, ydpi = 320,
+            orientation = ScreenOrientation.LANDSCAPE, density = Density.XHIGH, locale = "ar",
+            layoutDirection = com.android.resources.LayoutDirection.RTL,
+            softButtons = false,
+        ),
+        theme = "AppTheme",
+        maxPercentDifference = 1.0,
+    )
+
+    private val palette = listOf(0xFF7A2E1E, 0xFF1E4A7A, 0xFF5B3A7A, 0xFF2E6B4A, 0xFF8A6A1E, 0xFF3A3A5A, 0xFF7A1E4A, 0xFF1E6A6A)
+    private fun fakePoster(i: Int) = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+        intArrayOf(palette[i % palette.size].toInt(), 0xFF101014.toInt())).apply { cornerRadius = 20f }
+    private val titles = listOf("رحلة الصحراء", "ليل المدينة", "البيت الكبير", "الطريق الطويل", "نجوم الحي", "آخر الأسرار",
+        "صيف بلا نهاية", "الجزيرة", "حكاية بحر", "الوعد", "المهمة", "ظل القمر")
+
+    private fun <T : View> View.f(id: Int) = findViewById<T>(id)
+
+    @Test fun home() {
+        val v = paparazzi.inflate<View>(R.layout.activity_home)
+        v.f<TextView>(R.id.account).text = "● الاشتراك فعّال  ·  حتى 16/01/2027  ·  الأجهزة 1/2"
+        v.f<TextView>(R.id.clock).text = "21:40"
+        v.f<TextView>(R.id.date).text = "الأربعاء 16 ديسمبر"
+        v.f<TextView>(R.id.tileContSub).text = "3 بانتظارك"
+        v.f<TextView>(R.id.tileUpdateSub).text = "الإصدار 3.0"
+        v.f<View>(R.id.tileLive).apply { isFocusableInTouchMode = true; requestFocus() }
+        paparazzi.snapshot(v, "home_live_focused")
+        v.f<View>(R.id.tileMovies).apply { isFocusableInTouchMode = true; requestFocus(); scaleX = 1.04f; scaleY = 1.04f }
+        paparazzi.snapshot(v, "home_movies_focused")
+    }
+
+    @Test fun splash() {
+        val v = paparazzi.inflate<View>(R.layout.activity_splash)
+        listOf(R.id.logo, R.id.tag, R.id.ring, R.id.beam1, R.id.beam2).forEach { v.f<View>(it).alpha = 1f }
+        v.f<View>(R.id.bar).scaleX = 0.65f
+        paparazzi.snapshot(v)
+    }
+
+    class VH(v: View) : RecyclerView.ViewHolder(v)
+
+    @Test fun catalog() {
+        val v = paparazzi.inflate<View>(R.layout.activity_catalog)
+        v.f<TextView>(R.id.heading).text = "المسلسلات"
+        v.f<ImageView>(R.id.topIcon).setImageResource(R.drawable.ic_series)
+        v.f<TextView>(R.id.clock).text = "21:40"
+        v.f<TextView>(R.id.catsTitle).text = "أقسام المسلسلات"
+        v.f<TextView>(R.id.search).hint = "ابحث عن أي مسلسل…"
+        v.f<TextView>(R.id.fType).text = "SERIES"
+        v.f<TextView>(R.id.fCat).text = "مسلسلات عربية"
+        v.f<TextView>(R.id.fTitle).text = "البيت الكبير (2023)"
+        v.f<TextView>(R.id.fMeta).text = "2023  ·  دراما / عائلي  ·  ★ 8.2"
+        v.f<TextView>(R.id.fPlot).text = "عائلة كبيرة تجتمع بعد غياب طويل في بيت الجد، وتنكشف أسرار قديمة تغيّر حياة الجميع في موسم مليء بالمفاجآت."
+        v.f<ImageView>(R.id.fImg).setImageDrawable(fakePoster(2))
+        val cats = listOf("الكل (2,431)", "✦ أُضيف حديثاً", "★ المفضلة", "مسلسلات عربية", "مسلسلات خليجية", "مسلسلات تركية",
+            "رمضان 2026", "مسلسلات أجنبية", "كرتون", "وثائقي")
+        v.f<RecyclerView>(R.id.cats).apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter = object : RecyclerView.Adapter<VH>() {
+                override fun getItemCount() = cats.size
+                override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_row, p, false))
+                override fun onBindViewHolder(h: VH, i: Int) {
+                    h.itemView.f<View>(R.id.num).visibility = View.GONE
+                    h.itemView.f<View>(R.id.logo).visibility = View.GONE
+                    h.itemView.f<TextView>(R.id.name).text = cats[i]
+                    h.itemView.isSelected = i == 3
+                }
+            }
+        }
+        v.f<RecyclerView>(R.id.grid).apply {
+            layoutManager = GridLayoutManager(context, 5)
+            adapter = object : RecyclerView.Adapter<VH>() {
+                override fun getItemCount() = 12
+                override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_poster, p, false))
+                override fun onBindViewHolder(h: VH, i: Int) {
+                    h.itemView.f<ImageView>(R.id.img).setImageDrawable(fakePoster(i))
+                    h.itemView.f<TextView>(R.id.name).text = titles[i]
+                    h.itemView.f<TextView>(R.id.year).text = "${2015 + i % 10}"
+                    h.itemView.f<TextView>(R.id.type).text = "مسلسل"
+                    h.itemView.f<TextView>(R.id.badge).apply { visibility = View.VISIBLE; text = "★ ${6 + i % 4}.${i % 10}" }
+                    if (i == 1) { h.itemView.isFocusableInTouchMode = true; h.itemView.requestFocus(); h.itemView.scaleX = 1.07f; h.itemView.scaleY = 1.07f }
+                }
+            }
+        }
+        v.f<View>(R.id.msg).visibility = View.GONE
+        paparazzi.snapshot(v)
+    }
+
+    @Test fun detail() {
+        val v = paparazzi.inflate<View>(R.layout.activity_detail)
+        v.f<ImageView>(R.id.poster).setImageDrawable(fakePoster(2))
+        v.f<TextView>(R.id.title).text = "البيت الكبير"
+        v.f<TextView>(R.id.meta).text = "2023  ·  دراما / عائلي  ·  45 دقيقة  ·  ★ 8.2"
+        v.f<TextView>(R.id.plot).text = "عائلة كبيرة تجتمع بعد غياب طويل في بيت الجد، وتنكشف أسرار قديمة تغيّر حياة الجميع."
+        v.f<TextView>(R.id.people).text = "إخراج: سامي علي\nبطولة: نور، خالد، ريم"
+        v.f<TextView>(R.id.resume).apply { visibility = View.VISIBLE; text = "متابعة م1 ح4" }
+        v.f<TextView>(R.id.play).text = "الحلقة الأولى"
+        v.f<TextView>(R.id.fav).text = "في المفضلة ✓"
+        v.f<View>(R.id.resume).apply { isFocusableInTouchMode = true; requestFocus() }
+        v.f<RecyclerView>(R.id.episodes).apply {
+            visibility = View.VISIBLE
+            layoutManager = LinearLayoutManager(context)
+            adapter = object : RecyclerView.Adapter<VH>() {
+                override fun getItemCount() = 5
+                override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_episode, p, false))
+                override fun onBindViewHolder(h: VH, i: Int) {
+                    h.itemView.f<ImageView>(R.id.img).setImageDrawable(fakePoster(i + 3))
+                    h.itemView.f<TextView>(R.id.name).text = "الحلقة ${i + 1}"
+                    h.itemView.f<TextView>(R.id.sub).text = "00:45:00 — حدث غير متوقع يقلب موازين العائلة."
+                    h.itemView.f<android.widget.ProgressBar>(R.id.prog).apply { visibility = if (i < 4) View.VISIBLE else View.GONE; progress = if (i < 3) 1000 else 400 }
+                }
+            }
+        }
+        paparazzi.snapshot(v)
+    }
+
+    @Test fun live() {
+        val v = paparazzi.inflate<View>(R.layout.activity_main)
+        v.f<View>(R.id.player).setBackgroundColor(0xFF20242A.toInt())
+        v.f<TextView>(R.id.title).text = "أخبار — 24"
+        v.f<TextView>(R.id.epgPanel).apply { visibility = View.VISIBLE; text = "الآن  21:00–22:00  النشرة المسائية\nالتالي  22:00–23:00  حوار مفتوح" }
+        val groups = listOf("كل القنوات", "★ المفضلة", "أخبار", "رياضة", "أفلام", "أطفال", "وثائقي")
+        v.f<RecyclerView>(R.id.groups).apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter = object : RecyclerView.Adapter<VH>() {
+                override fun getItemCount() = groups.size
+                override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_row, p, false))
+                override fun onBindViewHolder(h: VH, i: Int) {
+                    h.itemView.f<View>(R.id.num).visibility = View.GONE; h.itemView.f<View>(R.id.logo).visibility = View.GONE
+                    h.itemView.f<TextView>(R.id.name).text = groups[i]; h.itemView.f<TextView>(R.id.extra).text = "${(i + 2) * 7}"
+                    h.itemView.isSelected = i == 2
+                }
+            }
+        }
+        val chans = listOf("الإخبارية HD", "أخبار 24", "العالم اليوم", "قناة الحدث", "نشرة مباشرة", "الاقتصادية", "الطقس")
+        v.f<RecyclerView>(R.id.channels).apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter = object : RecyclerView.Adapter<VH>() {
+                override fun getItemCount() = chans.size
+                override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_row, p, false))
+                override fun onBindViewHolder(h: VH, i: Int) {
+                    h.itemView.f<TextView>(R.id.num).text = "${i + 1}"
+                    h.itemView.f<ImageView>(R.id.logo).setImageDrawable(fakePoster(i))
+                    h.itemView.f<TextView>(R.id.name).text = chans[i]
+                    h.itemView.f<TextView>(R.id.extra).text = if (i == 0) "★" else ""
+                    if (i == 1) { h.itemView.isFocusableInTouchMode = true; h.itemView.requestFocus() }
+                }
+            }
+        }
+        paparazzi.snapshot(v)
+    }
+}

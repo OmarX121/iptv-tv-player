@@ -1,46 +1,118 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@color/bg"
-    android:paddingStart="48dp" android:paddingEnd="48dp" android:paddingTop="32dp" android:paddingBottom="24dp">
+    android:orientation="vertical" android:background="@drawable/screen_bg"
+    android:paddingStart="40dp" android:paddingEnd="40dp" android:paddingTop="26dp" android:paddingBottom="28dp"
+    android:clipChildren="false" android:clipToPadding="false">
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical">
-        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-            android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/app_name" android:textSize="32sp" android:textStyle="bold" android:textColor="@color/accent" />
+        <ImageView android:layout_width="86dp" android:layout_height="54dp" android:src="@drawable/logo_or" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical"
+            android:layout_marginStart="14dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/tagline"
+                android:textSize="13sp" android:textColor="@color/dim" />
             <TextView android:id="@+id/account" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="4dp" android:textSize="16sp" android:textColor="@color/dim" />
+                android:layout_marginTop="2dp" android:textSize="15sp" android:textColor="@color/goldLight" />
         </LinearLayout>
-        <TextView android:id="@+id/clock" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textSize="26sp" android:textColor="@color/ink" android:layout_marginEnd="24dp" />
-        <Button android:id="@+id/update" style="@style/ActionBtn" android:text="⬇  تحديث" />
-        <Button android:id="@+id/settings" style="@style/ActionBtn" android:text="⚙  الإعدادات" android:layout_marginEnd="0dp" />
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <Button android:id="@+id/search" style="@style/Chip" android:drawableStart="@drawable/ic_search" android:text="بحث" />
+        <Button android:id="@+id/favs" style="@style/Chip" android:drawableStart="@drawable/ic_fav" android:text="المفضلة" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical"
+            android:gravity="end" android:layout_marginStart="16dp">
+            <TextView android:id="@+id/clock" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="28sp" android:textStyle="bold" android:textColor="@color/ink" />
+            <TextView android:id="@+id/date" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="13sp" android:textColor="@color/gold" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:orientation="horizontal" android:layout_marginTop="28dp" android:layout_marginBottom="20dp">
-        <LinearLayout android:id="@+id/tileLive" style="@style/Tile" android:backgroundTint="#FF4F00">
-            <TextView style="@style/TileIcon" android:text="📡" />
-            <TextView style="@style/TileText" android:text="البث المباشر" />
-            <TextView android:id="@+id/liveSub" style="@style/TileSub" />
+        android:orientation="horizontal" android:layout_marginTop="22dp" android:clipChildren="false">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.05"
+            android:layout_marginEnd="16dp" android:orientation="vertical" android:clipChildren="false">
+            
+    <FrameLayout android:id="@+id/tileLive" android:layout_width="match_parent" android:layout_height="match_parent"
+         android:background="@drawable/tile_hero_bg" android:focusable="true" android:clickable="true">
+        <TextView style="@style/Badge" android:layout_gravity="top|start" android:layout_margin="16dp" android:text="● LIVE" android:background="@drawable/live_badge" android:textColor="#FFFFFF" />
+        <LinearLayout android:duplicateParentState="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center"
+            android:orientation="vertical" android:gravity="center_horizontal" android:padding="12dp">
+            <ImageView style="@style/TileIcon" android:tint="@color/btn_text" android:layout_width="84dp" android:layout_height="84dp" android:padding="18dp" android:src="@drawable/ic_live" />
+            <TextView style="@style/TileText" android:textColor="@color/btn_text" android:duplicateParentState="true" android:textSize="32sp" android:text="البث المباشر" />
+            <TextView android:id="@+id/tileLiveSub" style="@style/TileSub" android:textColor="@color/btn_text" android:duplicateParentState="true" android:text="القنوات المباشرة والباقات" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/tileMovies" style="@style/Tile" android:backgroundTint="#2F6FDE">
-            <TextView style="@style/TileIcon" android:text="🎬" />
-            <TextView style="@style/TileText" android:text="الأفلام" />
-            <TextView android:id="@+id/moviesSub" style="@style/TileSub" />
+    </FrameLayout>
         </LinearLayout>
-        <LinearLayout android:id="@+id/tileSeries" style="@style/Tile" android:backgroundTint="#8E3BD1" android:layout_marginEnd="0dp">
-            <TextView style="@style/TileIcon" android:text="📺" />
-            <TextView style="@style/TileText" android:text="المسلسلات" />
-            <TextView android:id="@+id/seriesSub" style="@style/TileSub" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2"
+            android:orientation="vertical" android:clipChildren="false">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.35"
+                android:orientation="horizontal" android:clipChildren="false">
+                
+    <FrameLayout android:id="@+id/tileMovies" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_marginEnd="16dp" android:background="@drawable/tile_bg" android:focusable="true" android:clickable="true">
+        <TextView style="@style/Badge" android:layout_gravity="top|start" android:layout_margin="16dp" android:text="VOD" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center"
+            android:orientation="vertical" android:gravity="center_horizontal" android:padding="12dp">
+            <ImageView style="@style/TileIcon"  android:src="@drawable/ic_movie" />
+            <TextView style="@style/TileText"  android:text="الأفلام" />
+            <TextView android:id="@+id/tileMoviesSub" style="@style/TileSub" android:text="مكتبة الأفلام" />
+        </LinearLayout>
+    </FrameLayout>
+                
+    <FrameLayout android:id="@+id/tileSeries" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+         android:background="@drawable/tile_bg" android:focusable="true" android:clickable="true">
+        <TextView style="@style/Badge" android:layout_gravity="top|start" android:layout_margin="16dp" android:text="SERIES" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center"
+            android:orientation="vertical" android:gravity="center_horizontal" android:padding="12dp">
+            <ImageView style="@style/TileIcon"  android:src="@drawable/ic_series" />
+            <TextView style="@style/TileText"  android:text="المسلسلات" />
+            <TextView android:id="@+id/tileSeriesSub" style="@style/TileSub" android:text="المواسم والحلقات" />
+        </LinearLayout>
+    </FrameLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+                android:orientation="horizontal" android:layout_marginTop="16dp" android:clipChildren="false">
+                
+    <FrameLayout android:id="@+id/tileCont" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_marginEnd="16dp" android:background="@drawable/tile_bg" android:focusable="true" android:clickable="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center"
+            android:orientation="vertical" android:gravity="center_horizontal" android:padding="12dp">
+            <ImageView style="@style/TileIcon"  android:src="@drawable/ic_history" />
+            <TextView style="@style/TileText"  android:text="متابعة" />
+            <TextView android:id="@+id/tileContSub" style="@style/TileSub" android:text="أكمل من حيث توقفت" />
+        </LinearLayout>
+    </FrameLayout>
+                
+    <FrameLayout android:id="@+id/tileFav" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_marginEnd="16dp" android:background="@drawable/tile_bg" android:focusable="true" android:clickable="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center"
+            android:orientation="vertical" android:gravity="center_horizontal" android:padding="12dp">
+            <ImageView style="@style/TileIcon"  android:src="@drawable/ic_fav" />
+            <TextView style="@style/TileText"  android:text="المفضلة" />
+            <TextView android:id="@+id/tileFavSub" style="@style/TileSub" android:text="قنواتك وأفلامك" />
+        </LinearLayout>
+    </FrameLayout>
+                
+    <FrameLayout android:id="@+id/tileSettings" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_marginEnd="16dp" android:background="@drawable/tile_bg" android:focusable="true" android:clickable="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center"
+            android:orientation="vertical" android:gravity="center_horizontal" android:padding="12dp">
+            <ImageView style="@style/TileIcon"  android:src="@drawable/ic_tune" />
+            <TextView style="@style/TileText"  android:text="الإعدادات" />
+            <TextView android:id="@+id/tileSettingsSub" style="@style/TileSub" android:text="الحساب والسيرفر" />
+        </LinearLayout>
+    </FrameLayout>
+                
+    <FrameLayout android:id="@+id/tileUpdate" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+         android:background="@drawable/tile_bg" android:focusable="true" android:clickable="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center"
+            android:orientation="vertical" android:gravity="center_horizontal" android:padding="12dp">
+            <ImageView style="@style/TileIcon"  android:src="@drawable/ic_refresh" />
+            <TextView style="@style/TileText"  android:text="تحديث" />
+            <TextView android:id="@+id/tileUpdateSub" style="@style/TileSub" android:text="آخر إصدار" />
+        </LinearLayout>
+    </FrameLayout>
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
-
-    <TextView android:id="@+id/contTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="متابعة المشاهدة" android:textSize="20sp" android:textStyle="bold" android:textColor="@color/ink" />
-    <androidx.recyclerview.widget.RecyclerView android:id="@+id/cont"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" android:clipToPadding="false" android:clipChildren="false" />
 </LinearLayout>
