@@ -284,4 +284,77 @@ class Screens {
         q.f<TextView>(R.id.qVerdict).text = "⚠ المشكلة من السيرفر: الإنترنت عندك \u206685 Mbps\u2069 والسيرفر يرد خلال \u20661900 ms\u2069 — بننقلك للسيرفر الاحتياطي تلقائياً"
         paparazzi.snapshot(v)
     }
+
+    private fun settingsView(now: String): View {
+        val v = paparazzi.inflate<View>(R.layout.activity_settings)
+        bar(v, "الإعدادات", R.drawable.ic_tune)
+        v.f<TextView>(R.id.chUpdated).text = "آخر تحديث للقنوات: اليوم \u206621:12\u2069"
+        v.f<TextView>(R.id.chCount).text = "3,418 قناة"
+        v.f<TextView>(R.id.vodUpdated).text = "الأفلام والمسلسلات: اليوم \u206621:12\u2069 · 18,204 فيلم · 4,310 مسلسل"
+        v.f<TextView>(R.id.refreshStatus).text = "✓ تم التحديث — 3,418 قناة"
+        v.f<TextView>(R.id.accountLine).text = "السيرفر الأساسي: \u2066otv2026.cc\u2069"
+        v.f<TextView>(R.id.versionLine).text = "إصدار OR: 3.6"
+        val grid = v.f<android.widget.GridLayout>(R.id.themes)
+        val d = v.resources.displayMetrics.density
+        listOf("gold" to "ذهبي" to 0xFFE9B949, "blue" to "أزرق" to 0xFF4DA3FF, "emerald" to "زمردي" to 0xFF2ECC8F,
+            "rose" to "وردي" to 0xFFFF6B9A, "violet" to "بنفسجي" to 0xFFA98BFF, "silver" to "فضي" to 0xFFC9CED6).forEach { (kn, c) ->
+            val (k, n) = kn
+            val b = android.widget.Button(v.context, null, 0, R.style.Chip)
+            b.text = if (k == now) "$n ✓" else n
+            b.setCompoundDrawablesRelativeWithIntrinsicBounds(GradientDrawable().apply {
+                shape = GradientDrawable.OVAL; setColor(c.toInt()); setSize((18 * d).toInt(), (18 * d).toInt())
+                if (k == now) setStroke((2 * d).toInt(), 0xFFF5F2EA.toInt())
+            }, null, null, null)
+            b.compoundDrawableTintList = null
+            b.gravity = android.view.Gravity.CENTER_VERTICAL or android.view.Gravity.START
+            b.setPaddingRelative((12 * d).toInt(), 0, (8 * d).toInt(), 0)
+            b.textSize = 14f; b.compoundDrawablePadding = (7 * d).toInt()
+            b.layoutParams = android.widget.GridLayout.LayoutParams().apply { width = (100 * d).toInt(); setMargins(0, (5 * d).toInt(), (8 * d).toInt(), (5 * d).toInt()) }
+            b.tag = k
+            grid.addView(b)
+        }
+        return v
+    }
+
+    @Test fun settings() {
+        val v = settingsView("gold")
+        v.f<View>(R.id.refresh).apply { isFocusableInTouchMode = true; requestFocus() }
+        paparazzi.snapshot(v, "settings")
+    }
+
+    @Test fun themes() {
+        for ((theme, key) in listOf("AppTheme.Blue" to "blue", "AppTheme.Emerald" to "emerald", "AppTheme.Rose" to "rose",
+                "AppTheme.Violet" to "violet", "AppTheme.Silver" to "silver")) {
+            paparazzi.unsafeUpdateConfig(theme = theme)
+            homeIn(key)
+            val s = settingsView(key)
+            s.f<android.widget.GridLayout>(R.id.themes).findViewWithTag<View>(key).apply { isFocusableInTouchMode = true; requestFocus() }
+            paparazzi.snapshot(s, "settings_$key")
+        }
+    }
+
+    private fun homeIn(key: String) {
+        val h = paparazzi.inflate<View>(R.layout.activity_home)
+        h.f<TextView>(R.id.account).text = "● فعّال · 1/2 أجهزة\nحتى 16/01/2027"
+        h.f<TextView>(R.id.clock).text = "21:40"
+        h.f<TextView>(R.id.date).text = "الأربعاء 16 ديسمبر"
+        h.f<TextView>(R.id.tileContSub).text = "3 بانتظارك"
+        h.f<TextView>(R.id.update).text = "تحديث 3.6"
+        h.f<View>(R.id.tileLive).apply { isFocusableInTouchMode = true; requestFocus() }
+        paparazzi.snapshot(h, "home_$key")
+    }
+
+    @Test fun nextEpisode() {
+        val v = paparazzi.inflate<View>(R.layout.activity_player)
+        v.f<View>(R.id.player).setBackgroundColor(0xFF1C2026.toInt())
+        v.f<View>(R.id.nextCard).visibility = View.VISIBLE
+        v.f<TextView>(R.id.nextTitle).text = "م1 ح5 · العودة"
+        v.f<TextView>(R.id.nextCount).text = "تبدأ بعد 7 ث"
+        v.f<android.widget.ProgressBar>(R.id.nextBar).progress = 300
+        v.f<View>(R.id.nextNow).apply { isFocusableInTouchMode = true; requestFocus() }
+        paparazzi.snapshot(v, "next_episode")
+        v.f<View>(R.id.nextCard).visibility = View.GONE
+        v.f<View>(R.id.skipIntro).visibility = View.VISIBLE
+        paparazzi.snapshot(v, "skip_intro")
+    }
 }

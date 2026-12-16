@@ -37,6 +37,7 @@
         </activity>
         <activity android:name=".RemoteActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".TonightActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".SettingsActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".SetupActivity" android:exported="false"
             android:screenOrientation="landscape"
             android:windowSoftInputMode="adjustPan" />

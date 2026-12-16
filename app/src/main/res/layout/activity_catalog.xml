@@ -9,7 +9,7 @@
         <LinearLayout android:layout_width="250dp" android:layout_height="match_parent" android:orientation="vertical"
             android:background="@drawable/glass_bg" android:padding="10dp" android:layout_marginBottom="20dp">
             <TextView android:id="@+id/catsTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:textSize="17sp" android:textStyle="bold" android:textColor="@color/gold"
+                android:textSize="17sp" android:textStyle="bold" android:textColor="?attr/orAccent"
                 android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="6dp" android:paddingBottom="10dp" />
             <androidx.recyclerview.widget.RecyclerView android:id="@+id/cats"
                 android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" />
@@ -31,7 +31,7 @@
                         android:gravity="center_vertical">
                         <TextView android:id="@+id/fType" style="@style/Badge" />
                         <TextView android:id="@+id/fCat" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp" android:textSize="14sp" android:textColor="@color/gold" android:singleLine="true" />
+                            android:layout_marginStart="10dp" android:textSize="14sp" android:textColor="?attr/orAccent" android:singleLine="true" />
                     </LinearLayout>
                     <TextView android:id="@+id/fTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="6dp" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/ink"

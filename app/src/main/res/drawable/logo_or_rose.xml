@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OR monogram: a ring with a play mark inside, then an R. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="160dp" android:height="100dp" android:viewportWidth="160" android:viewportHeight="100">
+    <path android:pathData="M50,14 a36,36 0 1,1 0,72 a36,36 0 1,1 0,-72" android:strokeWidth="11" android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="14" android:startY="14" android:endX="86" android:endY="86"
+                android:startColor="#FFD1DF" android:centerColor="#FF6B9A" android:endColor="#B32D5B"/>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M42,35 L67,50 L42,65 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="42" android:startY="35" android:endX="67" android:endY="65"
+                android:startColor="#FFE8EF" android:endColor="#FF6B9A"/>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M106,19 V81 M106,19 H125 A16.5,16.5 0 0 1 125,52 H106 M121,52 L143,81"
+        android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="100" android:startY="14" android:endX="150" android:endY="86"
+                android:startColor="#FFD1DF" android:centerColor="#FF6B9A" android:endColor="#B32D5B"/>
+        </aapt:attr>
+    </path>
+</vector>

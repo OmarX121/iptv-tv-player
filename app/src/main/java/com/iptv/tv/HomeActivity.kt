@@ -40,7 +40,7 @@ class HomeActivity : Activity() {
         findViewById<View>(R.id.favs).setOnClickListener { BrowseActivity.start(this, BrowseActivity.FAVS) }
         findViewById<View>(R.id.search).setOnClickListener { BrowseActivity.start(this, BrowseActivity.SEARCH) }
         findViewById<View>(R.id.tileSettings).setOnClickListener {
-            startActivityForResult(Intent(this, SetupActivity::class.java), 1)
+            startActivityForResult(Intent(this, SettingsActivity::class.java), 1)
         }
         findViewById<View>(R.id.update).setOnClickListener { Updater.check(this, manual = true) }
         findViewById<TextView>(R.id.update).text = "تحديث ${BuildConfig.VERSION_NAME}"
@@ -61,7 +61,7 @@ class HomeActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != 1) return
         if (resultCode == RESULT_OK) {
-            Catalog.items.clear(); Catalog.cats.clear(); Catalog.rated.clear()
+            Catalog.clear()
             prefs.edit().remove("activeServer").apply()
             loadAccount()
         } else if (!Playlist.isConfigured(this)) finish()

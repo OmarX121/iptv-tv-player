@@ -9,10 +9,10 @@
         <TextView android:id="@+id/badge" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_gravity="top|end" android:layout_margin="6dp" android:background="@drawable/rating_bg"
             android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="1dp" android:paddingBottom="1dp"
-            android:textSize="12sp" android:textStyle="bold" android:textColor="@color/goldLight" android:visibility="gone" />
+            android:textSize="12sp" android:textStyle="bold" android:textColor="?attr/orAccentLight" android:visibility="gone" />
         <ProgressBar android:id="@+id/prog" style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent" android:layout_height="4dp" android:layout_gravity="bottom"
-            android:progressTint="@color/gold" android:progressBackgroundTint="#66000000" android:max="1000"
+            android:progressTint="?attr/orAccent" android:progressBackgroundTint="#66000000" android:max="1000"
             android:visibility="gone" />
     </FrameLayout>
     <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -23,6 +23,6 @@
         <TextView android:id="@+id/year" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
             android:textSize="12sp" android:textColor="@color/dim" android:singleLine="true" />
         <TextView android:id="@+id/type" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textSize="12sp" android:textColor="@color/gold" />
+            android:textSize="12sp" android:textColor="?attr/orAccent" />
     </LinearLayout>
 </LinearLayout>

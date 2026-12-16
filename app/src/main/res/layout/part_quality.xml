@@ -10,12 +10,12 @@
         <TextView android:id="@+id/qState" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
             android:layout_marginStart="10dp" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/ink" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="جودة البث" android:textSize="14sp" android:textColor="@color/gold" />
+            android:text="جودة البث" android:textSize="14sp" android:textColor="?attr/orAccent" />
     </LinearLayout>
     <TextView android:id="@+id/qBody" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="12dp" android:textSize="17sp" android:lineSpacingExtra="6dp" android:textColor="@color/ink" />
     <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp"
         android:background="@color/line" />
     <TextView android:id="@+id/qVerdict" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="12dp" android:textSize="16sp" android:lineSpacingExtra="4dp" android:textColor="@color/goldLight" />
+        android:layout_marginTop="12dp" android:textSize="16sp" android:lineSpacingExtra="4dp" android:textColor="?attr/orAccentLight" />
 </LinearLayout>

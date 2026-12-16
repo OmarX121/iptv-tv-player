@@ -41,8 +41,12 @@ object Catalog {
         val its = Xtream.items(ctx, c, series, progress)
         cats[series] = cs
         items[series] = its
+        ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).edit()
+            .putLong("vodUpdated", System.currentTimeMillis()).putInt(if (series) "seriesCount" else "movieCount", its.size).apply()
         its
     }
+
+    fun clear() { items.clear(); cats.clear(); rated.clear() }
 
     /** IMDb ratings matched to the catalog (empty when the list could not be had). */
     fun ensureRated(ctx: Context, series: Boolean): Map<String, Rated> = synchronized(ratedLocks.getValue(series)) {

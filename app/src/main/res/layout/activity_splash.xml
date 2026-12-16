@@ -11,13 +11,13 @@
             <View android:id="@+id/ring" android:layout_width="230dp" android:layout_height="230dp" android:layout_gravity="center"
                 android:background="@drawable/glow_ring" android:alpha="0" />
             <ImageView android:id="@+id/logo" android:layout_width="208dp" android:layout_height="130dp"
-                android:layout_gravity="center" android:src="@drawable/logo_or" android:alpha="0" />
+                android:layout_gravity="center" android:src="?attr/orLogo" android:alpha="0" />
         </FrameLayout>
         <TextView android:id="@+id/tag" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/tagline" android:textSize="20sp" android:textColor="@color/goldLight"
+            android:text="@string/tagline" android:textSize="20sp" android:textColor="?attr/orAccentLight"
             android:letterSpacing="0.06" android:alpha="0" />
         <FrameLayout android:layout_width="220dp" android:layout_height="3dp" android:layout_marginTop="34dp"
-            android:background="#22E9B949">
+            android:background="?attr/orA22">
             <View android:id="@+id/bar" android:layout_width="match_parent" android:layout_height="match_parent"
                 android:background="@drawable/badge_bg" android:scaleX="0" />
         </FrameLayout>

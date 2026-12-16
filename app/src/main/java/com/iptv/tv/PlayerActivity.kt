@@ -6,8 +6,10 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -43,6 +45,15 @@ class PlayerActivity : Activity(), QualityHost {
     private var index = 0
     private var retries = 0
     private lateinit var health: StreamHealth
+    private lateinit var skip: TextView
+    private lateinit var nextCard: View
+
+    // skip intro: where the last skip went, and when, to learn from a correction
+    private var skippedTo = -1L
+    private var skippedAt = 0L
+    // next episode: when the countdown ends (0 = no card), and the episode the viewer said no for
+    private var nextDeadline = 0L
+    private var declined = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,6 +64,11 @@ class PlayerActivity : Activity(), QualityHost {
         view = findViewById(R.id.player)
         title = findViewById(R.id.title)
         status = findViewById(R.id.status)
+        skip = findViewById(R.id.skipIntro)
+        nextCard = findViewById(R.id.nextCard)
+        skip.setOnClickListener { skipIntro() }
+        findViewById<View>(R.id.nextNow).setOnClickListener { playNext() }
+        findViewById<View>(R.id.nextCancel).setOnClickListener { declined = index; hideNext() }
 
         health = StreamHealth(this, findViewById(R.id.qPanel))
         health.onStuck = { switchServer() }
@@ -81,9 +97,18 @@ class PlayerActivity : Activity(), QualityHost {
                     Resume.save(this@PlayerActivity, Watched(e.key, e.title, e.subtitle, e.poster, e.url, 1, 1, e.kind, e.itemId, 0))
                 }
                 index = player.currentMediaItemIndex
+                hideNext(); skip.visibility = View.GONE; settleSkip()
                 showTitle()
                 retries = 0
                 health.reset()
+            }
+            override fun onPositionDiscontinuity(old: Player.PositionInfo, new: Player.PositionInfo, reason: Int) {
+                // a seek by the viewer soon after skipping the intro shows where it really ends
+                if (reason == Player.DISCONTINUITY_REASON_SEEK && skippedTo >= 0 && new.mediaItemIndex == old.mediaItemIndex &&
+                    SystemClock.uptimeMillis() - skippedAt < Episodes.LEARN_WITHIN && Episodes.corrected(skippedTo, new.positionMs)) {
+                    Episodes.remember(this@PlayerActivity, list[index].itemId, new.positionMs)
+                    skippedTo = -1
+                }
             }
             override fun onPlayerError(error: PlaybackException) {
                 retries++
@@ -97,6 +122,7 @@ class PlayerActivity : Activity(), QualityHost {
         })
         load()
         ui.postDelayed(saver, 10_000)
+        ui.post(ticker)
     }
 
     private fun load() {
@@ -138,6 +164,80 @@ class PlayerActivity : Activity(), QualityHost {
         ui.postDelayed(hideTitle, 5000)
     }
 
+    // ---------- skip intro and next episode ----------
+
+    private fun episode() = list.getOrNull(index)?.kind == "episode"
+
+    private val ticker = object : Runnable {
+        override fun run() { tick(); ui.postDelayed(this, 500) }
+    }
+
+    private fun tick() {
+        if (!::player.isInitialized || !episode()) return
+        val pos = player.currentPosition
+        val dur = player.duration
+        val learned = Episodes.introEnd(this, list[index].itemId)
+        val wantSkip = player.isPlaying && Episodes.showSkip(pos, learned) && nextDeadline == 0L
+        if (wantSkip != (skip.visibility == View.VISIBLE)) skip.visibility = if (wantSkip) View.VISIBLE else View.GONE
+        if (skippedTo >= 0 && SystemClock.uptimeMillis() - skippedAt >= Episodes.LEARN_WITHIN) settleSkip()
+
+        if (nextDeadline == 0L) {
+            if (player.hasNextMediaItem() && declined != index && player.isPlaying && Episodes.nextDue(pos, dur)) showNext()
+            return
+        }
+        if (!player.isPlaying) nextDeadline += 500 // paused: hold the countdown
+        val left = nextDeadline - SystemClock.uptimeMillis()
+        if (left <= 0) { playNext(); return }
+        findViewById<TextView>(R.id.nextCount).text = "تبدأ بعد ${(left + 999) / 1000} ث"
+        findViewById<ProgressBar>(R.id.nextBar).progress = (1000 - left * 1000 / Episodes.COUNTDOWN).toInt()
+    }
+
+    private fun skipIntro() {
+        val learned = Episodes.introEnd(this, list[index].itemId)
+        var to = Episodes.target(learned, player.currentPosition)
+        if (player.duration > 0) to = to.coerceAtMost(player.duration - 30_000).coerceAtLeast(player.currentPosition)
+        player.seekTo(to)
+        skippedTo = if (learned == null) to else -1 // a learned point needs no confirming
+        skippedAt = SystemClock.uptimeMillis()
+        skip.visibility = View.GONE
+        showStatus("تخطّينا المقدمة ⏭", 1500)
+    }
+
+    /** No correction came after the skip: the guess was right, keep it for the coming episodes. */
+    private fun settleSkip() {
+        if (skippedTo >= 0) Episodes.remember(this, list[index].itemId, skippedTo)
+        skippedTo = -1
+    }
+
+    private fun showNext() {
+        val n = list.getOrNull(index + 1) ?: return
+        view.hideController()
+        skip.visibility = View.GONE
+        findViewById<TextView>(R.id.nextTitle).text = n.subtitle.ifBlank { n.title }
+        findViewById<TextView>(R.id.nextCount).text = "تبدأ بعد ${Episodes.COUNTDOWN / 1000} ث"
+        findViewById<ProgressBar>(R.id.nextBar).progress = 0
+        nextCard.visibility = View.VISIBLE
+        nextDeadline = SystemClock.uptimeMillis() + Episodes.COUNTDOWN
+        findViewById<View>(R.id.nextNow).requestFocus()
+    }
+
+    private fun hideNext() {
+        if (nextCard.visibility == View.GONE && nextDeadline == 0L) return
+        val hadFocus = nextCard.hasFocus()
+        nextDeadline = 0L
+        nextCard.visibility = View.GONE
+        if (hadFocus) view.requestFocus()
+    }
+
+    private fun playNext() {
+        if (!player.hasNextMediaItem()) { hideNext(); return }
+        val e = list[index]
+        Resume.save(this, Watched(e.key, e.title, e.subtitle, e.poster, e.url, 1, 1, e.kind, e.itemId, 0))
+        hideNext()
+        player.seekToNextMediaItem()
+        player.playWhenReady = true
+    }
+
     private fun next() { if (player.hasNextMediaItem()) player.seekToNextMediaItem() }
 
     private val hideTitle = Runnable { title.visibility = View.GONE }
@@ -167,6 +267,20 @@ class PlayerActivity : Activity(), QualityHost {
     }
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        // the next-episode card has the focus: its buttons take the keys, back says no
+        if (!::nextCard.isInitialized) return super.dispatchKeyEvent(e)
+        if (nextCard.visibility == View.VISIBLE) {
+            if (e.keyCode == KeyEvent.KEYCODE_BACK) {
+                if (e.action == KeyEvent.ACTION_UP) { declined = index; hideNext() }
+                return true
+            }
+            return super.dispatchKeyEvent(e)
+        }
+        val ok = e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER
+        if (ok && skip.visibility == View.VISIBLE && !view.isControllerFullyVisible) {
+            if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) skipIntro()
+            return true
+        }
         if (e.action == KeyEvent.ACTION_DOWN && !view.isControllerFullyVisible) {
             when (e.keyCode) {
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> { player.seekBack(); view.showController(); return true }

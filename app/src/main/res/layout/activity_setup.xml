@@ -6,7 +6,7 @@
     <!-- phone setup: QR code -->
     <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
         android:orientation="vertical" android:gravity="center">
-        <ImageView android:layout_width="96dp" android:layout_height="60dp" android:src="@drawable/logo_or" />
+        <ImageView android:layout_width="96dp" android:layout_height="60dp" android:src="?attr/orLogo" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp"
             android:text="اربط من جوالك" android:textSize="30sp" android:textStyle="bold" android:textColor="@color/ink" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
@@ -17,7 +17,7 @@
                 android:scaleType="fitCenter" />
         </FrameLayout>
         <TextView android:id="@+id/qrUrl" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:textSize="15sp" android:textColor="@color/gold" android:textDirection="ltr" />
+            android:layout_marginTop="12dp" android:textSize="15sp" android:textColor="?attr/orAccent" android:textDirection="ltr" />
         <TextView android:id="@+id/qrStatus" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="6dp" android:textSize="15sp" android:textColor="@color/dim" android:gravity="center"
             android:text="الجوال والشاشة لازم يكونون على نفس شبكة الواي فاي" />
@@ -44,7 +44,7 @@
             <EditText android:id="@+id/m3u" style="@style/Field" android:inputType="textUri" android:hint="http://example.com/playlist.m3u" />
             <CheckBox android:id="@+id/doh" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginTop="16dp" android:textSize="16sp" android:textColor="@color/ink"
-                android:buttonTint="@color/gold" android:padding="8dp"
+                android:buttonTint="?attr/orAccent" android:padding="8dp"
                 android:text="DNS آمن (يتجاوز حجب مزوّد الإنترنت)" />
             <TextView android:id="@+id/err" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:textSize="15sp" android:textColor="#FF6B6B" />

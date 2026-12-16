@@ -22,8 +22,9 @@ class App : Application() {
             var started = 0
             override fun onActivityStarted(a: android.app.Activity) { if (started++ == 0) Remote.start(this@App) }
             override fun onActivityStopped(a: android.app.Activity) { if (--started == 0) Remote.stop() }
-            override fun onActivityResumed(a: android.app.Activity) = Remote.resumed(a)
-            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {}
+            override fun onActivityResumed(a: android.app.Activity) { Themes.refresh(a); Remote.resumed(a) }
+            // runs inside super.onCreate, before any activity calls setContentView
+            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) = Themes.apply(a)
             override fun onActivityPaused(a: android.app.Activity) {}
             override fun onActivitySaveInstanceState(a: android.app.Activity, b: android.os.Bundle) {}
             override fun onActivityDestroyed(a: android.app.Activity) {}

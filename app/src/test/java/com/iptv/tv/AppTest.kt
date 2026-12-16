@@ -373,4 +373,84 @@ class AppTest {
         idle()
         assertTrue(bad.findViewById<android.widget.TextView>(R.id.msg).text.contains("تعذّر تحميل تقييمات IMDb"))
     }
+
+    @Test fun themesChangeTheWholeApp() {
+        fun accent(a: android.app.Activity) = Themes.color(a, R.attr.orAccent)
+        val home = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
+        assertEquals(0xFFE9B949.toInt(), accent(home))                       // gold by default
+        home.findViewById<android.view.View>(R.id.tileSettings).performClick()
+        val i = shadowOf(home).nextStartedActivity
+        assertEquals(SettingsActivity::class.java.name, i.component!!.className)
+        val set = Robolectric.buildActivity(SettingsActivity::class.java, i).setup()
+        val grid = set.get().findViewById<android.widget.GridLayout>(R.id.themes)
+        assertEquals(Themes.list.size, grid.childCount)
+        assertTrue((grid.getChildAt(0) as android.widget.Button).text.contains("✓"))
+        grid.findViewWithTag<android.view.View>("blue").performClick()
+        assertEquals("blue", Themes.current(ctx).key)
+        // a screen opened afterwards, and the settings screen itself, wear the new colour
+        val tonight = Robolectric.buildActivity(TonightActivity::class.java).setup().get()
+        assertEquals(0xFF4DA3FF.toInt(), accent(tonight))
+        val again = Robolectric.buildActivity(SettingsActivity::class.java, i).setup(android.os.Bundle()).get()
+        assertEquals(0xFF4DA3FF.toInt(), accent(again))
+        assertTrue(again.findViewById<android.widget.GridLayout>(R.id.themes).findViewWithTag<android.widget.Button>("blue").text.contains("✓"))
+        // every theme exists with its splash
+        for (t in Themes.list) {
+            val th = ctx.resources.newTheme().apply { applyStyle(t.splash, true) }
+            val v = android.util.TypedValue()
+            assertTrue(th.resolveAttribute(R.attr.orT25, v, true))
+        }
+    }
+
+    @Test fun settingsRefreshChannelsAndShowWhen() {
+        val set = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
+        fun text(id: Int) = set.findViewById<android.widget.TextView>(id).text.toString()
+        assertTrue(text(R.id.chUpdated).contains("لم تُحدَّث"))
+        set.findViewById<android.view.View>(R.id.refresh).performClick()
+        repeat(8) { idle() }
+        assertTrue(text(R.id.chUpdated), text(R.id.chUpdated).startsWith("آخر تحديث للقنوات: اليوم"))
+        assertEquals("2 قناة", text(R.id.chCount))
+        assertTrue(text(R.id.vodUpdated), text(R.id.vodUpdated).contains("1 فيلم · 1 مسلسل"))
+        assertTrue(text(R.id.refreshStatus).contains("تم التحديث"))
+        assertTrue(Catalog.rated[false] != null)
+        assertTrue(text(R.id.accountLine).contains("الاحتياطي"))
+        // the time reads naturally
+        val c = java.util.Calendar.getInstance().apply { set(2026, 11, 16, 15, 0) }
+        val now = c.timeInMillis
+        assertEquals("اليوم \u206614:32\u2069", SettingsActivity.whenText(now - 28 * 60_000, now))
+        assertTrue(SettingsActivity.whenText(now - 86_400_000L, now).startsWith("أمس"))
+        assertTrue(SettingsActivity.whenText(now - 5 * 86_400_000L, now).contains("11/12 15:00"))
+    }
+
+    @Test fun skipIntroAndNextEpisode() {
+        // the rules
+        assertEquals(90_000L, Episodes.target(null, 5_000))
+        assertEquals(72_000L, Episodes.target(72_000, 5_000))
+        assertEquals(155_000L, Episodes.target(72_000, 70_000))                // already past it: the usual jump
+        assertTrue(Episodes.showSkip(4_000, null)); assertTrue(!Episodes.showSkip(200_000, null))
+        assertTrue(!Episodes.showSkip(70_000, 72_000))                          // near the learned end: no button
+        assertTrue(Episodes.corrected(90_000, 70_000)); assertTrue(!Episodes.corrected(90_000, 90_500))
+        assertTrue(Episodes.nextDue(2_680_000, 2_700_000)); assertTrue(!Episodes.nextDue(2_000_000, 2_700_000))
+        assertTrue(!Episodes.nextDue(50_000, 60_000))                           // short clips: no card
+        Episodes.remember(ctx, "77", 72_000)
+        assertEquals(72_000L, Episodes.introEnd(ctx, "77"))
+        assertEquals(null, Episodes.introEnd(ctx, "78"))
+
+        // the card in the player
+        val eps = (1..2).map { PlayerActivity.Entry("ep:$it", server.url("/$it.mp4").toString(), "مسلسل", "م1 ح$it", "", "episode", "77") }
+        PlayerActivity.start(Robolectric.buildActivity(HomeActivity::class.java).get(), eps, 0)
+        val ctl = Robolectric.buildActivity(PlayerActivity::class.java, Intent(ctx, PlayerActivity::class.java)).setup()
+        val p = ctl.get()
+        val card = p.findViewById<android.view.View>(R.id.nextCard)
+        assertEquals(android.view.View.GONE, card.visibility)
+        PlayerActivity::class.java.getDeclaredMethod("showNext").apply { isAccessible = true }.invoke(p)
+        assertEquals(android.view.View.VISIBLE, card.visibility)
+        assertEquals("م1 ح2", p.findViewById<android.widget.TextView>(R.id.nextTitle).text.toString())
+        assertTrue(p.findViewById<android.widget.TextView>(R.id.nextCount).text.contains("10"))
+        // back says no to this episode
+        p.dispatchKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_BACK))
+        p.dispatchKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_BACK))
+        assertEquals(android.view.View.GONE, card.visibility)
+        assertTrue(!p.isFinishing)
+        ctl.pause().stop().destroy()
+    }
 }

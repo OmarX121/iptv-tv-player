@@ -16,7 +16,7 @@
                     android:scaleType="fitCenter" />
             </FrameLayout>
             <TextView android:id="@+id/qrUrl" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="14dp" android:textSize="16sp" android:textColor="@color/gold" android:textDirection="ltr" />
+                android:layout_marginTop="14dp" android:textSize="16sp" android:textColor="?attr/orAccent" android:textDirection="ltr" />
             <TextView android:id="@+id/qrStatus" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginTop="4dp" android:textSize="15sp" android:textColor="@color/dim"
                 android:text="الجوال والشاشة على نفس الواي فاي" />
@@ -30,16 +30,16 @@
                 android:text="امسح الرمز مرة وحدة، وأضف الصفحة لشاشة جوالك الرئيسية"
                 android:textSize="17sp" android:textColor="@color/dim" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="26dp"
-                android:drawableStart="@drawable/ic_search" android:drawableTint="@color/gold" android:drawablePadding="14dp"
+                android:drawableStart="@drawable/ic_search" android:drawableTint="?attr/orAccent" android:drawablePadding="14dp"
                 android:text="اكتب البحث بكيبورد الجوال — بالعربي أو الإنجليزي" android:textSize="19sp" android:textColor="@color/ink" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp"
-                android:drawableStart="@drawable/ic_tune" android:drawableTint="@color/gold" android:drawablePadding="14dp"
+                android:drawableStart="@drawable/ic_tune" android:drawableTint="?attr/orAccent" android:drawablePadding="14dp"
                 android:text="أسهم، اختيار، رجوع، والرئيسية" android:textSize="19sp" android:textColor="@color/ink" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp"
-                android:drawableStart="@drawable/ic_play" android:drawableTint="@color/gold" android:drawablePadding="14dp"
+                android:drawableStart="@drawable/ic_play" android:drawableTint="?attr/orAccent" android:drawablePadding="14dp"
                 android:text="تشغيل وإيقاف، تقديم، القناة التالية، والصوت" android:textSize="19sp" android:textColor="@color/ink" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp"
-                android:drawableStart="@drawable/ic_speed" android:drawableTint="@color/gold" android:drawablePadding="14dp"
+                android:drawableStart="@drawable/ic_speed" android:drawableTint="?attr/orAccent" android:drawablePadding="14dp"
                 android:text="فحص جودة البث وأنت تتفرج" android:textSize="19sp" android:textColor="@color/ink" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="26dp"
                 android:text="يشتغل بس والتطبيق مفتوح، ولا أحد يقدر يتحكم بدون الرمز"

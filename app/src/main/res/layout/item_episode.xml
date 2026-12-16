@@ -9,7 +9,7 @@
             android:scaleType="centerCrop" android:background="@drawable/poster_ph" />
         <ProgressBar android:id="@+id/prog" style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent" android:layout_height="4dp" android:layout_gravity="bottom"
-            android:progressTint="@color/gold" android:progressBackgroundTint="#55000000" android:max="1000"
+            android:progressTint="?attr/orAccent" android:progressBackgroundTint="#55000000" android:max="1000"
             android:visibility="gone" />
     </FrameLayout>
     <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"

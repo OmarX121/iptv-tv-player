@@ -7,9 +7,9 @@
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical">
-        <ImageView android:layout_width="86dp" android:layout_height="54dp" android:src="@drawable/logo_or" />
+        <ImageView android:layout_width="86dp" android:layout_height="54dp" android:src="?attr/orLogo" />
         <TextView android:id="@+id/account" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-            android:layout_marginStart="14dp" android:layout_marginEnd="10dp" android:textSize="14sp" android:textColor="@color/goldLight"
+            android:layout_marginStart="14dp" android:layout_marginEnd="10dp" android:textSize="14sp" android:textColor="?attr/orAccentLight"
             android:lineSpacingExtra="2dp" android:maxLines="2" android:ellipsize="end" />
         <Button android:id="@+id/remote" style="@style/Chip" android:paddingStart="13dp" android:paddingEnd="13dp" android:layout_marginEnd="8dp" android:drawablePadding="6dp" android:drawableStart="@drawable/ic_phone" android:text="ريموت الجوال" />
         <Button android:id="@+id/search" style="@style/Chip" android:paddingStart="13dp" android:paddingEnd="13dp" android:layout_marginEnd="8dp" android:drawablePadding="6dp" android:drawableStart="@drawable/ic_search" android:text="بحث" />
@@ -20,7 +20,7 @@
             <TextView android:id="@+id/clock" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:textSize="28sp" android:textStyle="bold" android:textColor="@color/ink" />
             <TextView android:id="@+id/date" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textSize="13sp" android:textColor="@color/gold" />
+                android:textSize="13sp" android:textColor="?attr/orAccent" />
         </LinearLayout>
     </LinearLayout>
 
@@ -111,7 +111,7 @@
             android:orientation="vertical" android:gravity="center_horizontal" android:padding="12dp">
             <ImageView style="@style/TileIcon"  android:src="@drawable/ic_tune" />
             <TextView style="@style/TileText"  android:text="الإعدادات" />
-            <TextView android:id="@+id/tileSettingsSub" style="@style/TileSub" android:text="الحساب والسيرفر" />
+            <TextView android:id="@+id/tileSettingsSub" style="@style/TileSub" android:text="القنوات والثيمات" />
         </LinearLayout>
     </FrameLayout>
                 

@@ -54,7 +54,7 @@ object Playlist {
         var first: Exception? = null
 
         if (m3u.isNotBlank()) {
-            try { return loadM3u(ctx, m3u, cache, progress) } catch (e: Exception) { first = e }
+            try { return stamp(ctx, loadM3u(ctx, m3u, cache, progress)) } catch (e: Exception) { first = e }
         } else {
             val u = p.getString("user", "").orEmpty().trim()
             val pw = p.getString("pass", "").orEmpty().trim()
@@ -63,7 +63,7 @@ object Playlist {
                     val list = loadXtream(ctx, s, u, pw, progress)
                     p.edit().putString("activeServer", s).apply()
                     writeCache(list, cache)
-                    return list
+                    return stamp(ctx, list)
                 } catch (e: AccountException) {
                     throw e // the server answered: trying the backup or the cache would hide the real problem
                 } catch (e: Exception) {
@@ -71,7 +71,7 @@ object Playlist {
                     // API not available on this server: try its plain M3U export
                     try {
                         val url = "$s/get.php?username=${enc(u)}&password=${enc(pw)}&type=m3u_plus&output=ts"
-                        return loadM3u(ctx, url, cache, progress)
+                        return stamp(ctx, loadM3u(ctx, url, cache, progress))
                     } catch (_: Exception) {}
                 }
             }
@@ -82,6 +82,14 @@ object Playlist {
         }
         throw first ?: IllegalStateException("لم يتم إعداد قائمة")
     }
+
+    /** Notes when the channels last came fresh from the provider (shown in the settings). */
+    private fun stamp(ctx: Context, list: List<Channel>): List<Channel> {
+        prefs(ctx).edit().putLong("chUpdated", System.currentTimeMillis()).putInt("chCount", list.size).apply()
+        return list
+    }
+
+    fun lastUpdate(ctx: Context): Pair<Long, Int> = prefs(ctx).let { it.getLong("chUpdated", 0) to it.getInt("chCount", 0) }
 
     private fun get(ctx: Context, url: String) =
         Net.client(ctx).newCall(Request.Builder().url(url).header("User-Agent", USER_AGENT).build()).execute()

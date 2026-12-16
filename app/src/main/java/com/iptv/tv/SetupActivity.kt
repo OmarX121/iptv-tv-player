@@ -70,7 +70,7 @@ class SetupActivity : Activity() {
         pass.setText(if (isM3u) "" else d["pass"].orEmpty())
         findViewById<TextView>(R.id.qrStatus).apply {
             text = "✓ وصلت البيانات من الجوال — جارٍ الحفظ…"
-            setTextColor(getColor(R.color.gold))
+            setTextColor(Themes.color(this@SetupActivity, R.attr.orAccent))
         }
         ui.postDelayed({ save() }, 1200)
     }
