@@ -53,7 +53,7 @@ object Ratings {
         table?.let { return it }
         val f = File(ctx.filesDir, "imdb.json.gz")
         if (!f.exists() || System.currentTimeMillis() - f.lastModified() > MAX_AGE) runCatching {
-            Net.client(ctx).newCall(Request.Builder().url(url).build()).execute().use { r ->
+            (if (url == URL) Updater.open(ctx, "imdb.json.gz") else Net.client(ctx).newCall(Request.Builder().url(url).build()).execute()).use { r ->
                 if (!r.isSuccessful) throw Exception("HTTP ${r.code}")
                 val tmp = File(ctx.filesDir, "imdb.tmp")
                 tmp.outputStream().use { r.body!!.byteStream().copyTo(it) }
@@ -98,7 +98,8 @@ object Ratings {
     // ---- matching provider names ----
     private val brackets = Regex("""\[[^\]]*]|\{[^}]*}""")
     private val yearRe = Regex("""(?:^|[\s(.\-_])((?:19|20)\d\d)(?:[)\s.\-_]|$)""")
-    private val prefix = Regex("""^\s*(?:\|?\s*[A-Za-z0-9+]{2,4}\s*\|\s*|[A-Za-z0-9+]{2,4}\s*[-:]\s+|[A-Za-z0-9+]{2,4}-(?=\S))""")
+    // provider codes are upper case ("AR - ", "|EN| ", "4K-"); "Dune: Part Two" keeps its "Dune:"
+    private val prefix = Regex("""^\s*(?:\|?\s*[A-Z0-9+]{2,4}\s*\|\s*|[A-Z0-9+]{2,4}\s*[-:]\s+|[A-Z0-9+]{2,4}-(?=\S))""")
     private val tags = Regex("""(?i)\b(?:4k|uhd|fhd|hd|sd|1080p|720p|2160p|hevc|x265|x264|hdr|multi[- ]?sub(?:s)?|vip|dubbed|subbed|nf|netflix)\b|مدبلج(?:ة)?|مترجم(?:ة)?""")
     private val marks = Regex("[\\u064B-\\u065F\\u0670\\u0640]")
     private val notWord = Regex("[^\\p{L}\\p{Nd}]+")

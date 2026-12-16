@@ -20,13 +20,26 @@ import kotlin.concurrent.thread
  */
 object Updater {
     private const val BASE = "https://raw.githubusercontent.com/OmarX121/iptv-tv-player/updates/"
+    /** GitHub's API serves a new file at once; the plain address can lag by a few minutes. */
+    private const val API = "https://api.github.com/repos/OmarX121/iptv-tv-player/contents/"
+
+    /** A file from the updates branch: fresh from the API, or the plain address if the API refuses (hourly limit). */
+    fun open(ctx: android.content.Context, name: String): okhttp3.Response {
+        val c = Net.client(ctx)
+        runCatching {
+            val r = c.newCall(Request.Builder().url("$API$name?ref=updates")
+                .header("Accept", "application/vnd.github.raw").build()).execute()
+            if (r.isSuccessful) return r
+            r.close()
+        }
+        return c.newCall(Request.Builder().url(BASE + name).build()).execute()
+    }
 
     fun check(a: Activity, manual: Boolean = false) {
         if (manual) Toast.makeText(a, "جارٍ البحث عن تحديث…", Toast.LENGTH_SHORT).show()
         thread {
             val info = runCatching {
-                val req = Request.Builder().url(BASE + "update.json").build()
-                Net.client(a).newCall(req).execute().use { r ->
+                open(a, "update.json").use { r ->
                     if (!r.isSuccessful) throw Exception("HTTP ${r.code}")
                     JSONObject(r.body!!.string())
                 }
@@ -69,8 +82,7 @@ object Updater {
             val res = runCatching {
                 val dir = File(a.cacheDir, "updates").apply { mkdirs() }
                 val f = File(dir, "IPTV-TV.apk")
-                val req = Request.Builder().url(BASE + "IPTV-TV.apk").build()
-                Net.client(a).newCall(req).execute().use { r ->
+                open(a, "IPTV-TV.apk").use { r ->
                     if (!r.isSuccessful) throw Exception("HTTP ${r.code}")
                     val body = r.body!!
                     val total = body.contentLength()

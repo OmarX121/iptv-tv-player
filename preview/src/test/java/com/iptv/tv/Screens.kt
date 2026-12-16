@@ -119,6 +119,53 @@ class Screens {
         paparazzi.snapshot(v)
     }
 
+    @Test fun worthWatching() {
+        val v = paparazzi.inflate<View>(R.layout.activity_catalog)
+        v.f<TextView>(R.id.heading).text = "الأفلام"
+        v.f<ImageView>(R.id.topIcon).setImageResource(R.drawable.ic_movie)
+        v.f<TextView>(R.id.clock).text = "21:40"
+        v.f<TextView>(R.id.catsTitle).text = "أقسام الأفلام"
+        v.f<TextView>(R.id.search).hint = "ابحث عن أي فيلم…"
+        v.f<TextView>(R.id.fType).text = "MOVIE"
+        v.f<TextView>(R.id.fCat).text = "أفلام أجنبية"
+        v.f<TextView>(R.id.fTitle).text = "ليل المدينة (2024)"
+        v.f<TextView>(R.id.fMeta).text = "2024  ·  أكشن / جريمة / إثارة  ·  IMDb 8.6 (1.4M تقييم)"
+        v.f<TextView>(R.id.fPlot).text = "محقق يلاحق عصابة في ليلة واحدة عبر شوارع مدينة لا تنام، وكل دقيقة تقرّبه من الحقيقة وتبعده عن عائلته."
+        v.f<ImageView>(R.id.fImg).setImageDrawable(fakePoster(2))
+        val cats = listOf("الكل (8,940)", "✦ أُضيف حديثاً", "★ المفضلة", "🏆 تستاهل المشاهدة", "الأقوى · أكشن", "الأقوى · دراما",
+            "الأقوى · كوميديا", "الأقوى · إثارة", "الأقوى · جريمة", "الأقوى · رعب", "الأقوى · خيال علمي", "أفلام أجنبية")
+        v.f<RecyclerView>(R.id.cats).apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter = object : RecyclerView.Adapter<VH>() {
+                override fun getItemCount() = cats.size
+                override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_row, p, false))
+                override fun onBindViewHolder(h: VH, i: Int) {
+                    h.itemView.f<View>(R.id.num).visibility = View.GONE
+                    h.itemView.f<View>(R.id.logo).visibility = View.GONE
+                    h.itemView.f<TextView>(R.id.name).text = cats[i]
+                    h.itemView.isSelected = i == 4
+                }
+            }
+        }
+        v.f<RecyclerView>(R.id.grid).apply {
+            layoutManager = GridLayoutManager(context, 5)
+            adapter = object : RecyclerView.Adapter<VH>() {
+                override fun getItemCount() = 12
+                override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_poster, p, false))
+                override fun onBindViewHolder(h: VH, i: Int) {
+                    h.itemView.f<ImageView>(R.id.img).setImageDrawable(fakePoster(i))
+                    h.itemView.f<TextView>(R.id.name).text = titles[i]
+                    h.itemView.f<TextView>(R.id.year).text = "${2015 + i % 10}"
+                    h.itemView.f<TextView>(R.id.type).text = "فيلم"
+                    h.itemView.f<TextView>(R.id.badge).apply { visibility = View.VISIBLE; text = "IMDb ${"%.1f".format(8.9 - i * 0.07)}" }
+                    if (i == 1) { h.itemView.isFocusableInTouchMode = true; h.itemView.requestFocus(); h.itemView.scaleX = 1.07f; h.itemView.scaleY = 1.07f }
+                }
+            }
+        }
+        v.f<View>(R.id.msg).visibility = View.GONE
+        paparazzi.snapshot(v)
+    }
+
     @Test fun detail() {
         val v = paparazzi.inflate<View>(R.layout.activity_detail)
         v.f<ImageView>(R.id.poster).setImageDrawable(fakePoster(2))

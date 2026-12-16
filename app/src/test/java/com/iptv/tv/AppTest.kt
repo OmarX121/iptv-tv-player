@@ -315,6 +315,8 @@ class AppTest {
         assertEquals("The Dark Knight" to 2008, Ratings.clean("The.Dark.Knight.2008.1080p"))
         assertEquals("1917" to null, Ratings.clean("1917"))
         assertEquals("1917" to 2019, Ratings.clean("4K-1917 (2019)"))
+        assertEquals("Dune: Part Two" to 2024, Ratings.clean("4K-Dune: Part Two (2024)"))
+        assertEquals("Thor: Ragnarok" to null, Ratings.clean("EN: Thor: Ragnarok"))
         assertEquals(Ratings.norm("فارس الظلام"), Ratings.norm("فارِس الظّلام"))
         assertEquals(Ratings.norm("أمير"), Ratings.norm("امير"))
         val t = Ratings.table(ctx)!!
