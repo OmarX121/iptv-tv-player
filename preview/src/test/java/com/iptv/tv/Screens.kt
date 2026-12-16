@@ -410,4 +410,10 @@ class Screens {
         v.f<View>(R.id.skipIntro).visibility = View.VISIBLE
         paparazzi.snapshot(v, "skip_intro")
     }
+
+    @Test fun activation() {
+        val v = paparazzi.inflate<View>(R.layout.activity_activation)
+        v.f<android.widget.EditText>(R.id.code).setText("••••••••••")
+        paparazzi.snapshot(v)
+    }
 }

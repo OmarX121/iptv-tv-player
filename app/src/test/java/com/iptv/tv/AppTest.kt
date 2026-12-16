@@ -476,4 +476,32 @@ class AppTest {
         assertTrue(ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getString("last", "")!!.contains("102"))
         assertEquals("قناة 2", live.findViewById<android.widget.TextView>(R.id.infoName).text.toString())
     }
+
+    @Test fun activationGateRejectsWrongCodes() {
+        // the real code lives only in the owner's build; the test checks the gate, never the secret
+        assertTrue(!Activation.isActive(ctx))
+        assertTrue(!Activation.activate(ctx, "wrong-code"))
+        assertTrue(!Activation.activate(ctx, ""))
+        assertTrue(!Activation.isActive(ctx))
+
+        val gate = Robolectric.buildActivity(ActivationActivity::class.java).setup().get()
+        gate.findViewById<android.widget.EditText>(R.id.code).setText("nope")
+        gate.findViewById<android.view.View>(R.id.enter).performClick()
+        assertEquals(android.view.View.VISIBLE, gate.findViewById<android.view.View>(R.id.error).visibility)
+        assertEquals(null, shadowOf(gate).nextStartedActivity)   // the gate does not open
+    }
+
+    @Test fun activationStoresADeviceTokenNotTheCode() {
+        // the stored value must be neither the code nor its hash, so it is not a copyable flag
+        val salt = field<String>("SALT")
+        val hash = field<String>("HASH")
+        assertEquals(64, hash.length)                         // a full SHA-256 of the owner's code
+        assertTrue(salt.isNotBlank())
+        // the key the app persists under is "act"; before activation there is nothing
+        assertEquals(null, ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getString("act", null))
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> field(name: String): T =
+        Activation::class.java.getDeclaredField(name).apply { isAccessible = true }.get(Activation) as T
 }

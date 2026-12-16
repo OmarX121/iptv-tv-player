@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/splash_bg">
+
+    <LinearLayout android:layout_width="440dp" android:layout_height="wrap_content" android:layout_gravity="center"
+        android:orientation="vertical" android:gravity="center_horizontal"
+        android:background="@drawable/panel_card" android:padding="40dp">
+
+        <ImageView android:layout_width="150dp" android:layout_height="94dp" android:src="?attr/orLogo" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:text="أدخل كود التفعيل" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/ink" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:text="التطبيق خاص — يُفتح بالكود مرة واحدة" android:textSize="15sp" android:textColor="@color/dim"
+            android:gravity="center" />
+
+        <EditText android:id="@+id/code" style="@style/Field" android:layout_marginTop="24dp"
+            android:hint="الكود" android:gravity="center" android:textSize="22sp" android:letterSpacing="0.08"
+            android:inputType="textVisiblePassword" android:imeOptions="actionGo" android:maxLength="40" />
+
+        <TextView android:id="@+id/error" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:text="الكود غير صحيح" android:textSize="15sp"
+            android:textColor="#FF6B6B" android:visibility="gone" />
+
+        <Button android:id="@+id/enter" style="@style/ActionBtn" android:layout_marginTop="22dp" android:layout_marginEnd="0dp"
+            android:paddingStart="48dp" android:paddingEnd="48dp" android:text="دخول" />
+    </LinearLayout>
+</FrameLayout>

@@ -52,7 +52,7 @@ class SplashActivity : Activity() {
 
     private fun go(ms: Long) = ui.postDelayed({
         if (isFinishing) return@postDelayed
-        startActivity(Intent(this, HomeActivity::class.java))
+        startActivity(Intent(this, ActivationActivity::class.java))
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         finish()
     }, ms)

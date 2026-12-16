@@ -19,20 +19,42 @@ import kotlin.concurrent.thread
  * That branch holds update.json ({"versionCode":N,"versionName":"x","notes":"..."}) and IPTV-TV.apk.
  */
 object Updater {
-    private const val BASE = "https://raw.githubusercontent.com/OmarX121/iptv-tv-player/updates/"
-    /** GitHub's API serves a new file at once; the plain address can lag by a few minutes. */
-    private const val API = "https://api.github.com/repos/OmarX121/iptv-tv-player/contents/"
+    /**
+     * Where updates are published. The code repo is private; updates live in their own public
+     * repo so the in-app updater can still read them without a token. The old location is kept
+     * as a fallback so devices that have not switched yet keep updating during the move.
+     */
+    private val SOURCES = listOf(
+        "OmarX121/or-updates" to "main",
+        "OmarX121/iptv-tv-player" to "updates",
+    )
 
-    /** A file from the updates branch: fresh from the API, or the plain address if the API refuses (hourly limit). */
+    private fun api(repo: String, name: String, ref: String) =
+        "https://api.github.com/repos/$repo/contents/$name?ref=$ref"
+    private fun raw(repo: String, name: String, ref: String) =
+        "https://raw.githubusercontent.com/$repo/$ref/$name"
+
+    /**
+     * A file from an updates source: fresh from the API, or the plain address if the API refuses
+     * (hourly limit). Each source is tried in turn, so a missing or private one is simply skipped.
+     */
     fun open(ctx: android.content.Context, name: String): okhttp3.Response {
         val c = Net.client(ctx)
-        runCatching {
-            val r = c.newCall(Request.Builder().url("$API$name?ref=updates")
-                .header("Accept", "application/vnd.github.raw").build()).execute()
-            if (r.isSuccessful) return r
-            r.close()
+        var last: okhttp3.Response? = null
+        for ((repo, ref) in SOURCES) {
+            runCatching {
+                val r = c.newCall(Request.Builder().url(api(repo, name, ref))
+                    .header("Accept", "application/vnd.github.raw").build()).execute()
+                if (r.isSuccessful) return r
+                r.close()
+            }
+            runCatching {
+                val r = c.newCall(Request.Builder().url(raw(repo, name, ref)).build()).execute()
+                if (r.isSuccessful) return r
+                last?.close(); last = r
+            }
         }
-        return c.newCall(Request.Builder().url(BASE + name).build()).execute()
+        return last ?: c.newCall(Request.Builder().url(raw(SOURCES[0].first, name, SOURCES[0].second)).build()).execute()
     }
 
     fun check(a: Activity, manual: Boolean = false) {
