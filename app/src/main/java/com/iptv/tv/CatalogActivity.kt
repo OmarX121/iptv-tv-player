@@ -27,6 +27,11 @@ class CatalogActivity : Activity() {
         const val ALL = "__all"
         const val FAV = "__fav"
         const val NEW = "__new"
+        const val TOP = "__top"
+        const val GENRE = "__g:"
+        /** "IMDb 8.4" when the title is matched, else the provider's own rating. */
+        fun badge(i: Item, r: Rated?): String? = r?.let { "IMDb %.1f".format(it.rating) }
+            ?: i.rating.toDoubleOrNull()?.takeIf { it > 0 }?.let { "★ %.1f".format(it) }
         fun favKey(series: Boolean) = if (series) "fav_series" else "fav_vod"
     }
 
@@ -34,6 +39,7 @@ class CatalogActivity : Activity() {
     private var items: List<Item> = emptyList()
     private var cats: List<Category> = emptyList()
     private var catNames: Map<String, String> = emptyMap()
+    private var rated: Map<String, Rated> = emptyMap()
     private var shown: List<Item> = emptyList()
     private var cat = ALL
     private var query = ""
@@ -114,7 +120,41 @@ class CatalogActivity : Activity() {
         catsRv.adapter = CatAdapter()
         apply()
         catsRv.post { catsRv.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus() }
+        loadRatings()
     }
+
+    /** Matches the catalog with IMDb, then adds the "worth watching" sections. */
+    private fun loadRatings() {
+        Catalog.rated[series]?.let { rated = it; addTopSections(); return }
+        val its = items
+        thread {
+            val r = runCatching { Ratings.rate(this, its, series) }.getOrDefault(emptyMap())
+            ui.post {
+                if (isFinishing || isDestroyed || r.isEmpty()) return@post
+                Catalog.rated[series] = r
+                rated = r
+                addTopSections()
+                grid.adapter?.notifyDataSetChanged()
+                featured?.let { feature(it) }
+            }
+        }
+    }
+
+    private fun addTopSections() {
+        if (rated.isEmpty() || cats.any { it.id == TOP }) return
+        val count = HashMap<String, Int>()
+        rated.values.forEach { r -> r.genres.forEach { g -> count[g] = (count[g] ?: 0) + 1 } }
+        val genres = Ratings.GENRES.keys.filter { (count[it] ?: 0) >= 6 }.sortedByDescending { count[it] }.take(12)
+        val top = listOf(Category(TOP, "🏆 تستاهل المشاهدة")) + genres.map { Category(GENRE + it, "الأقوى · ${Ratings.GENRES[it]}") }
+        val at = cats.indexOfFirst { it.id == FAV } + 1
+        cats = cats.take(at) + top + cats.drop(at)
+        catsRv.adapter?.notifyDataSetChanged()
+    }
+
+    /** Matched titles, strongest first (well rated by many people). */
+    private fun strongest(genre: String?): List<Item> = items.asSequence()
+        .mapNotNull { i -> rated[i.id]?.takeIf { genre == null || genre in it.genres }?.let { i to it } }
+        .sortedByDescending { it.second.score }.map { it.first }.take(300).toList()
 
     private fun apply() {
         val q = query.lowercase()
@@ -123,6 +163,8 @@ class CatalogActivity : Activity() {
             cat == ALL -> items
             cat == NEW -> items.sortedByDescending { it.added }.take(300)
             cat == FAV -> favs().let { f -> items.filter { it.id in f } }
+            cat == TOP -> strongest(null)
+            cat.startsWith(GENRE) -> strongest(cat.removePrefix(GENRE))
             else -> items.filter { it.category == cat }
         }
         msg.text = if (shown.isEmpty()) (if (cat == FAV && q.isEmpty()) "لا توجد مفضلة بعد\nاضغط ضغطة طويلة على أي بوستر" else "لا توجد نتائج") else ""
@@ -139,8 +181,10 @@ class CatalogActivity : Activity() {
         findViewById<ImageView>(R.id.fImg).poster(it.poster)
         findViewById<TextView>(R.id.fTitle).text = it.name
         findViewById<TextView>(R.id.fCat).text = catNames[it.category].orEmpty()
-        val r = it.rating.toDoubleOrNull()?.takeIf { x -> x > 0 }?.let { x -> "★ %.1f".format(x) }
-        findViewById<TextView>(R.id.fMeta).text = listOfNotNull(it.year.ifBlank { null }, it.genre.ifBlank { null }, r).joinToString("  ·  ")
+        val im = rated[it.id]
+        val r = im?.let { x -> "IMDb %.1f (${x.votesText} تقييم)".format(x.rating) } ?: badge(it, null)
+        val genre = it.genre.ifBlank { im?.let { x -> Ratings.arabicGenres(x).take(3).joinToString(" / ") }.orEmpty() }
+        findViewById<TextView>(R.id.fMeta).text = listOfNotNull(it.year.ifBlank { im?.year?.toString() }, genre.ifBlank { null }, r).joinToString("  ·  ")
         val plot = it.plot.ifBlank { plots[it.id].orEmpty() }
         findViewById<TextView>(R.id.fPlot).text = plot
         ui.removeCallbacks(plotR)
@@ -157,7 +201,7 @@ class CatalogActivity : Activity() {
                     findViewById<TextView>(R.id.fPlot).text = d.plot
                     if (it.genre.isBlank() && d.genre.isNotBlank())
                         findViewById<TextView>(R.id.fMeta).text = listOfNotNull(it.year.ifBlank { d.year.ifBlank { null } }, d.genre,
-                            d.duration.ifBlank { null }).joinToString("  ·  ")
+                            d.duration.ifBlank { null }, rated[it.id]?.let { x -> "IMDb %.1f".format(x.rating) }).joinToString("  ·  ")
                 }
             }
         }
@@ -200,9 +244,9 @@ class CatalogActivity : Activity() {
             h.name.text = it.name
             h.year.text = it.year
             h.type.text = if (fav) "★" else if (series) "مسلسل" else "فيلم"
-            val r = it.rating.toDoubleOrNull()
-            h.badge.visibility = if (r != null && r > 0) View.VISIBLE else View.GONE
-            h.badge.text = if (r != null) "★ %.1f".format(r) else ""
+            val b = badge(it, rated[it.id])
+            h.badge.visibility = if (b != null) View.VISIBLE else View.GONE
+            h.badge.text = b.orEmpty()
             h.img.poster(it.poster)
             h.itemView.setOnClickListener { _ -> DetailActivity.start(this@CatalogActivity, it, series) }
             h.itemView.setOnFocusChangeListener { v, has ->

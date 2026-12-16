@@ -89,7 +89,7 @@ object Tonight {
             chosen.genName != null && chosen.gen >= 0.5 -> "لأنك تحب «${chosen.genName}»"
             chosen.cat >= 0.5 -> catNames[key(chosen.series, i.category)]?.let { "من «$it» اللي تتابعه" } ?: "من الأقسام اللي تتابعها"
             chosen.genName != null && chosen.gen > 0 -> "قريب من ذوقك في «${chosen.genName}»"
-            r >= 7 -> "تقييمه عالي ★ %.1f".format(r)
+            r >= 7 -> "من الأقوى تقييماً ★ %.1f".format(r)
             i.added > 0 && now - addedMs(i) < 30 * 86_400_000L -> "وصل جديد للمكتبة"
             else -> "اختيار من المكتبة"
         }

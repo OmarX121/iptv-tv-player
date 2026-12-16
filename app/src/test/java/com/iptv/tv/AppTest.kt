@@ -34,6 +34,7 @@ class AppTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(r: RecordedRequest): MockResponse {
                 val path = r.path ?: ""
+                if (path.startsWith("/imdb.json.gz")) return MockResponse().setBody(okio.Buffer().write(imdbGz()))
                 if (!path.contains("username=u")) return MockResponse().setResponseCode(404)
                 if (path.contains("password=bad")) return MockResponse().setBody("""{"user_info":{"auth":0}}""")
                 val body = when {
@@ -56,7 +57,17 @@ class AppTest {
             .putString("server", "http://127.0.0.1:1")          // dead main server: forces the backup
             .putString("server2", server.url("/").toString().trimEnd('/'))
             .putString("user", "u").putString("pass", "p").putBoolean("doh", false).commit()
-        Catalog.items.clear(); Catalog.cats.clear()
+        Catalog.items.clear(); Catalog.cats.clear(); Catalog.rated.clear()
+        java.io.File(ctx.filesDir, "imdb.json.gz").delete()
+        Ratings.url = server.url("/imdb.json.gz").toString()
+        Ratings.reset()
+    }
+
+    private fun imdbGz(): ByteArray {
+        val json = """{"v":1,"updated":"2026-12-16","m":[[1,"فيلم",2020,8.1,50000,"Action,Drama"],[3,"The Dark Knight",2008,9.0,2900000,"Action,Crime,Drama",["فارس الظلام"]],[4,"The Dark Knight",1990,5.0,3000,"Drama"]],"s":[[2,"مسلسل",2019,8.6,90000,"Drama"],[5,"Breaking Bad",2008,9.5,2200000,"Crime,Drama,Thriller"]]}"""
+        val out = java.io.ByteArrayOutputStream()
+        java.util.zip.GZIPOutputStream(out).use { it.write(json.toByteArray()) }
+        return out.toByteArray()
     }
 
     @After fun tearDown() = server.shutdown()
@@ -296,5 +307,42 @@ class AppTest {
         live.toggleQuality()
         assertEquals(android.view.View.GONE, panel.visibility)
         home.finish()
+    }
+
+    @Test fun imdbMatchesProviderNames() {
+        assertEquals("The Dark Knight" to 2008, Ratings.clean("AR - The Dark Knight (2008) [4K]"))
+        assertEquals("The Dark Knight" to 2008, Ratings.clean("|EN| The Dark Knight 2008 FHD"))
+        assertEquals("The Dark Knight" to 2008, Ratings.clean("The.Dark.Knight.2008.1080p"))
+        assertEquals("1917" to null, Ratings.clean("1917"))
+        assertEquals("1917" to 2019, Ratings.clean("4K-1917 (2019)"))
+        assertEquals(Ratings.norm("فارس الظلام"), Ratings.norm("فارِس الظّلام"))
+        assertEquals(Ratings.norm("أمير"), Ratings.norm("امير"))
+        val t = Ratings.table(ctx)!!
+        fun m(name: String, year: String = "") = Ratings.match(t, Item("x", name, "", "", "", "", year = year), false)
+        assertEquals(3, m("EN - The Dark Knight (2008)")?.imdb)
+        assertEquals(3, m("فارس الظلام", "2008")?.imdb)         // Arabic title
+        assertEquals(4, m("The Dark Knight (1990)")?.imdb)      // same name, other year
+        assertEquals(null, m("The Dark Knight (2015)"))
+        assertEquals(3, m("The Dark Knight")?.imdb)             // no year: the well known one
+        val s = Ratings.match(t, Item("y", "NF - Breaking Bad (2012)", "", "", "", ""), true)  // a later season's year
+        assertEquals(5, s?.imdb)
+        assertTrue(t.movies.values.flatten().first { it.imdb == 3 }.score > t.movies.values.flatten().first { it.imdb == 1 }.score)
+    }
+
+    @Test fun catalogShowsWorthWatching() {
+        ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).edit().putString("activeServer", server.url("/").toString().trimEnd('/')).commit()
+        val cat = Robolectric.buildActivity(CatalogActivity::class.java, Intent(ctx, CatalogActivity::class.java).putExtra("series", false)).setup().get()
+        idle(); idle()
+        assertEquals(8.1, Catalog.rated[false]!!["501"]!!.rating, 0.01)
+        val cats = cat.findViewById<RecyclerView>(R.id.cats)
+        cats.measure(0, 0); cats.layout(0, 0, 400, 2000)
+        val labels = (0 until cats.adapter!!.itemCount).mapNotNull { cats.findViewHolderForAdapterPosition(it)?.itemView?.findViewById<android.widget.TextView>(R.id.name)?.text?.toString() }
+        assertTrue(labels.toString(), labels.any { it.contains("تستاهل المشاهدة") })
+        val i = labels.indexOfFirst { it.contains("تستاهل المشاهدة") }
+        cats.findViewHolderForAdapterPosition(i)!!.itemView.performClick()
+        val grid = cat.findViewById<RecyclerView>(R.id.grid)
+        assertEquals(1, grid.adapter!!.itemCount)
+        grid.measure(0, 0); grid.layout(0, 0, 1200, 800)
+        assertEquals("IMDb 8.1", grid.findViewHolderForAdapterPosition(0)!!.itemView.findViewById<android.widget.TextView>(R.id.badge).text.toString())
     }
 }

@@ -58,7 +58,7 @@ class HomeActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != 1) return
         if (resultCode == RESULT_OK) {
-            Catalog.items.clear(); Catalog.cats.clear()
+            Catalog.items.clear(); Catalog.cats.clear(); Catalog.rated.clear()
             prefs.edit().remove("activeServer").apply()
             loadAccount()
         } else if (!Playlist.isConfigured(this)) finish()

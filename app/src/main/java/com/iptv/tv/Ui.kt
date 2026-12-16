@@ -27,6 +27,8 @@ fun View.zoomOnFocus(scale: Float = 1.06f) {
 object Catalog {
     val items = HashMap<Boolean, List<Item>>()
     val cats = HashMap<Boolean, List<Category>>()
+    /** IMDb standing of the titles, by item id. */
+    val rated = HashMap<Boolean, Map<String, Rated>>()
 }
 
 /** Fills the shared top bar (back, icon, title, clock). */

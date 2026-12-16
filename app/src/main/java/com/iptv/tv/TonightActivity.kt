@@ -58,8 +58,19 @@ class TonightActivity : Activity() {
                     Catalog.cats[s] = Xtream.categories(this, c, if (s) "get_series_categories" else "get_vod_categories")
                 }
             }
-            val m = Catalog.items[false].orEmpty()
-            val sr = Catalog.items[true].orEmpty()
+            // IMDb gives genres the movie lists lack, and a fairer rating
+            fun enrich(list: List<Item>, s: Boolean): List<Item> {
+                val r = Catalog.rated[s] ?: runCatching { Ratings.rate(this, list, s) }.getOrDefault(emptyMap())
+                    .also { if (it.isNotEmpty()) Catalog.rated[s] = it }
+                if (r.isEmpty()) return list
+                return list.map { i ->
+                    val x = r[i.id] ?: return@map i
+                    i.copy(rating = "%.1f".format(java.util.Locale.US, x.score),
+                        genre = i.genre.ifBlank { Ratings.arabicGenres(x).joinToString(", ") })
+                }
+            }
+            val m = enrich(Catalog.items[false].orEmpty(), false)
+            val sr = enrich(Catalog.items[true].orEmpty(), true)
             val names = HashMap<String, String>()
             Catalog.cats[false].orEmpty().forEach { names["m:${it.id}"] = it.name }
             Catalog.cats[true].orEmpty().forEach { names["s:${it.id}"] = it.name }
@@ -93,7 +104,8 @@ class TonightActivity : Activity() {
         findViewById<TextView>(R.id.reason).text = p.reason
         val r = i.rating.toDoubleOrNull()?.takeIf { it > 0 }
         findViewById<TextView>(R.id.meta).text = listOfNotNull(
-            if (p.series) "مسلسل" else "فيلم", i.year.takeIf { it.isNotBlank() }, r?.let { "★ %.1f".format(it) },
+            if (p.series) "مسلسل" else "فيلم", i.year.takeIf { it.isNotBlank() },
+            Catalog.rated[p.series]?.get(i.id)?.let { "IMDb %.1f (${it.votesText} تقييم)".format(it.rating) } ?: r?.let { "★ %.1f".format(it) },
             catNames[(if (p.series) "s:" else "m:") + i.category], i.genre.takeIf { it.isNotBlank() },
         ).joinToString("  ·  ")
         val plot = findViewById<TextView>(R.id.plot)

@@ -79,7 +79,8 @@ class DetailActivity : Activity() {
         details = d
         findViewById<TextView>(R.id.msg).text = ""
         findViewById<TextView>(R.id.title).text = d.title
-        val r = d.rating.toDoubleOrNull()?.takeIf { it > 0 }?.let { "★ %.1f".format(it) }
+        val r = Catalog.rated[series]?.get(item.id)?.let { "IMDb %.1f (${it.votesText} تقييم)".format(it.rating) }
+            ?: d.rating.toDoubleOrNull()?.takeIf { it > 0 }?.let { "★ %.1f".format(it) }
         findViewById<TextView>(R.id.meta).text =
             listOfNotNull(d.year.ifBlank { null }, d.genre.ifBlank { null }, d.duration.ifBlank { null }, r).joinToString("  ·  ")
         findViewById<TextView>(R.id.plot).text = d.plot

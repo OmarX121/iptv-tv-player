@@ -1,0 +1,31 @@
+name: IMDb ratings
+# Every week: rebuild the ratings list the app uses for "worth watching", and publish it next to the updates.
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download IMDb datasets
+        run: |
+          for f in title.basics title.ratings title.akas; do
+            curl -fsSL --retry 3 -o $RUNNER_TEMP/$f.tsv.gz https://datasets.imdbws.com/$f.tsv.gz
+          done
+      - name: Build list
+        run: python3 tools/imdb_top.py $RUNNER_TEMP/title.basics.tsv.gz $RUNNER_TEMP/title.ratings.tsv.gz $RUNNER_TEMP/title.akas.tsv.gz $RUNNER_TEMP/imdb.json.gz
+      - name: Publish on the updates branch
+        run: |
+          git fetch origin updates
+          git worktree add $RUNNER_TEMP/updates origin/updates
+          cd $RUNNER_TEMP/updates
+          git checkout -B updates origin/updates
+          cp $RUNNER_TEMP/imdb.json.gz imdb.json.gz
+          git add imdb.json.gz
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "IMDb ratings $(date +%F)" || exit 0
+          git push origin updates
