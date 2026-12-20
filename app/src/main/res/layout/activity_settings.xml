@@ -48,6 +48,7 @@
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
                     <Button android:id="@+id/account" style="@style/Chip" android:text="تعديل الحساب" />
                     <Button android:id="@+id/appUpdate" style="@style/Chip" android:text="البحث عن تحديث" />
+                    <Button android:id="@+id/torbox" style="@style/Chip" android:text="تور بوكس" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

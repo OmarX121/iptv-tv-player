@@ -35,6 +35,7 @@ class AppTest {
             override fun dispatch(r: RecordedRequest): MockResponse {
                 val path = r.path ?: ""
                 if (path.startsWith("/imdb.json.gz")) return MockResponse().setBody(okio.Buffer().write(imdbGz()))
+                if (path.startsWith("/tb/")) return torbox(r, path)
                 if (!path.contains("username=u")) return MockResponse().setResponseCode(404)
                 if (path.contains("password=bad")) return MockResponse().setBody("""{"user_info":{"auth":0}}""")
                 val body = when {
@@ -61,6 +62,20 @@ class AppTest {
         java.io.File(ctx.filesDir, "imdb.json.gz").delete()
         Ratings.url = server.url("/imdb.json.gz").toString()
         Ratings.reset()
+    }
+
+    /** A fake TorBox account: one torrent with a video and a junk file, and a rejected key. */
+    private fun torbox(r: RecordedRequest, path: String): MockResponse {
+        if (r.getHeader("Authorization") != "Bearer good-key" && !path.contains("token=good-key"))
+            return MockResponse().setResponseCode(403)
+        return when {
+            path.startsWith("/tb/torrents/mylist") -> MockResponse().setBody("""{"success":true,"data":[
+                {"id":55,"name":"My.Movie.2024","download_present":true,"download_finished":true,
+                 "files":[{"id":0,"short_name":"readme.txt","size":12},{"id":1,"short_name":"My.Movie.2024.mkv","size":2147483648}]}]}""")
+            path.startsWith("/tb/usenet/mylist") || path.startsWith("/tb/webdl/mylist") -> MockResponse().setBody("""{"success":true,"data":[]}""")
+            path.startsWith("/tb/torrents/requestdl") -> MockResponse().setBody("""{"success":true,"data":"${server.url("/stream/movie.mkv")}"}""")
+            else -> MockResponse().setResponseCode(404)
+        }
     }
 
     private fun imdbGz(): ByteArray {
@@ -475,6 +490,40 @@ class AppTest {
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1600))
         assertTrue(ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getString("last", "")!!.contains("102"))
         assertEquals("قناة 2", live.findViewById<android.widget.TextView>(R.id.infoName).text.toString())
+    }
+
+    @Test fun torboxListsAndPlaysTheOwnLibrary() {
+        TorBox.base = server.url("/tb").toString()
+        val cfg = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        // a wrong key is rejected
+        cfg.edit().putString("torboxKey", "bad").commit()
+        assertTrue(runCatching { TorBox.library(ctx) }.exceptionOrNull() is TorBoxAuth)
+
+        cfg.edit().putString("torboxKey", "good-key").commit()
+        val lib = TorBox.library(ctx)
+        assertEquals(1, lib.size)
+        assertEquals("My.Movie.2024", lib[0].title)
+        // only the video file shows, not the readme
+        assertEquals(1, lib[0].files.size)
+        assertEquals("My.Movie.2024.mkv", lib[0].files[0].name)
+        // and it resolves to a direct, playable link
+        val url = TorBox.link(ctx, lib[0].files[0])
+        assertTrue(url, url.endsWith("/stream/movie.mkv"))
+
+        // the screen shows the library and opens the player on a tap
+        val a = Robolectric.buildActivity(TorBoxActivity::class.java).setup().get()
+        idle()
+        val list = a.findViewById<RecyclerView>(R.id.list)
+        assertEquals(1, list.adapter!!.itemCount)
+        list.measure(0, 0); list.layout(0, 0, 1200, 800)
+        list.findViewHolderForAdapterPosition(0)!!.itemView.performClick()
+        idle()
+        assertEquals(PlayerActivity::class.java.name, shadowOf(a).nextStartedActivity.component!!.className)
+    }
+
+    @Test fun torboxAsksToConnectWithoutAKey() {
+        val a = Robolectric.buildActivity(TorBoxActivity::class.java).setup().get()
+        assertEquals(android.view.View.VISIBLE, a.findViewById<android.view.View>(R.id.connect).visibility)
     }
 
     @Test fun activationGateRejectsWrongCodes() {

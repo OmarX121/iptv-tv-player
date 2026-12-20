@@ -416,4 +416,40 @@ class Screens {
         v.f<android.widget.EditText>(R.id.code).setText("••••••••••")
         paparazzi.snapshot(v)
     }
+
+    @Test fun torbox() {
+        val v = paparazzi.inflate<View>(R.layout.activity_torbox)
+        bar(v, "تور بوكس", R.drawable.ic_tune)
+        v.f<View>(R.id.libraryBox).visibility = View.VISIBLE
+        data class Row(val badge: String, val title: String, val file: String, val size: String)
+        val rows = listOf(
+            Row("تورنت", "Interstellar 2014 2160p", "Interstellar.2014.2160p.mkv", "\u206628.4 GB\u2069"),
+            Row("تورنت", "Breaking Bad S01", "Breaking.Bad.S01E01.1080p.mkv", "\u20663.1 GB\u2069"),
+            Row("يوزنت", "Dune Part Two", "Dune.Part.Two.1080p.mkv", "\u206612.7 GB\u2069"),
+            Row("رابط", "The Bear S03E01", "The.Bear.S03E01.1080p.mp4", "\u20662.2 GB\u2069"),
+            Row("تورنت", "Oppenheimer 2023", "Oppenheimer.2023.2160p.mkv", "\u206631.0 GB\u2069"))
+        v.f<RecyclerView>(R.id.list).apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter = object : RecyclerView.Adapter<VH>() {
+                override fun getItemCount() = rows.size
+                override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_torbox, p, false))
+                override fun onBindViewHolder(h: VH, i: Int) {
+                    h.itemView.f<TextView>(R.id.badge).text = rows[i].badge
+                    h.itemView.f<TextView>(R.id.title).text = rows[i].title
+                    h.itemView.f<TextView>(R.id.sub).text = rows[i].file
+                    h.itemView.f<TextView>(R.id.size).text = rows[i].size
+                    if (i == 0) { h.itemView.isFocusableInTouchMode = true; h.itemView.requestFocus() }
+                }
+            }
+        }
+        paparazzi.snapshot(v, "library")
+    }
+
+    @Test fun torboxConnect() {
+        val v = paparazzi.inflate<View>(R.layout.activity_torbox)
+        bar(v, "تور بوكس", R.drawable.ic_tune)
+        v.f<View>(R.id.connect).visibility = View.VISIBLE
+        v.f<android.widget.EditText>(R.id.key).setText("••••••••••••••••")
+        paparazzi.snapshot(v)
+    }
 }
