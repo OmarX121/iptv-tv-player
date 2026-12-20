@@ -32,7 +32,6 @@ class SettingsActivity : Activity() {
             startActivityForResult(Intent(this, SetupActivity::class.java), SETUP)
         }
         findViewById<View>(R.id.appUpdate).setOnClickListener { Updater.check(this, manual = true) }
-        findViewById<View>(R.id.torbox).setOnClickListener { startActivity(Intent(this, TorBoxActivity::class.java)) }
         buildThemes()
         show()
         // after a theme change the screen is rebuilt: stay on the chosen colour
